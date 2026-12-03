@@ -238,13 +238,56 @@
     gap: 8px;
   }
 
-  /* Module 1: Multi-select Category Choices */
+  /* Module 1: Multi-select Category Choices (Color-Coded Visual Blocks) */
   .cat-block {
-    margin-bottom: 14px;
-    padding-bottom: 13px;
-    border-bottom: 1px dashed #D4E4D6;
+    margin-bottom: 12px;
+    padding: 11px 13px;
+    border-radius: 13px;
+    border: 1.5px solid #D4E4D6;
+    border-left: 5px solid #3F7E44;
+    background: #F8FAFC;
   }
-  .cat-block:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .cat-block:last-child { margin-bottom: 2px; }
+  .cat-block.cat-food {
+    background: #FFFBEB;
+    border-color: #FDE68A;
+    border-left-color: #D97706;
+  }
+  .cat-block.cat-food .cat-head { color: #92400E; }
+  .cat-block.cat-food .multi-hint { background: #FEF3C7; color: #92400E; }
+
+  .cat-block.cat-home_elec {
+    background: #F0F9FF;
+    border-color: #BAE6FD;
+    border-left-color: #0284C7;
+  }
+  .cat-block.cat-home_elec .cat-head { color: #075985; }
+  .cat-block.cat-home_elec .multi-hint { background: #E0F2FE; color: #0369A1; }
+
+  .cat-block.cat-school_elec {
+    background: #ECFDF5;
+    border-color: #A7F3D0;
+    border-left-color: #059669;
+  }
+  .cat-block.cat-school_elec .cat-head { color: #065F46; }
+  .cat-block.cat-school_elec .multi-hint { background: #D1FAE5; color: #047857; }
+
+  .cat-block.cat-transport {
+    background: #EEF2FF;
+    border-color: #C7D2FE;
+    border-left-color: #4F46E5;
+  }
+  .cat-block.cat-transport .cat-head { color: #3730A3; }
+  .cat-block.cat-transport .multi-hint { background: #E0E7FF; color: #4338CA; }
+
+  .cat-block.cat-clothing {
+    background: #FFF1F2;
+    border-color: #FECDD3;
+    border-left-color: #E11D48;
+  }
+  .cat-block.cat-clothing .cat-head { color: #9F1239; }
+  .cat-block.cat-clothing .multi-hint { background: #FFE4E6; color: #BE123C; }
+
   .cat-head {
     font-size: 14.5px;
     font-weight: 800;
@@ -262,6 +305,7 @@
     background: #CCFBF1;
     padding: 2px 8px;
     border-radius: 999px;
+    flex-shrink: 0;
   }
   .opt-grid {
     display: grid;
@@ -269,8 +313,8 @@
     gap: 8px;
   }
   .opt-btn {
-    border: 2px solid #E2E8F0;
-    background: #F8FAFC;
+    border: 2px solid rgba(15,23,42,0.12);
+    background: #FFFFFF;
     border-radius: 11px;
     padding: 8px 10px;
     text-align: left;
@@ -281,11 +325,11 @@
     align-items: flex-start;
     gap: 8px;
   }
-  .opt-btn:hover { border-color: #94A3B8; background: #fff; }
+  .opt-btn:hover { border-color: #64748B; background: #FFFFFF; transform: translateY(-1px); }
   .opt-btn.selected {
     border-color: #143D2A;
-    background: #ECFDF5;
-    box-shadow: 0 3px 10px rgba(20,61,42,0.12);
+    background: #DCFCE7;
+    box-shadow: 0 3px 10px rgba(20,61,42,0.14);
   }
   .opt-check {
     width: 19px; height: 19px; border-radius: 5px;
@@ -688,7 +732,7 @@
   <div class="stepper">
     <div class="step-tab active" id="tab1">
       <div class="step-circle">1</div>
-      <div><strong>步驟一：一日生活碳偵探</strong><small>五大面向可複選・真實盤點日常排碳（4 分鐘）</small></div>
+      <div><strong>步驟一：一日生活大偵"碳"</strong><small>五大面向可複選・真實盤點日常排碳（4 分鐘）</small></div>
     </div>
     <div class="step-tab" id="tab2">
       <div class="step-circle">2</div>
@@ -1131,7 +1175,7 @@ function renderModule1() {
   host.innerHTML = "";
   CATEGORIES.forEach(cat => {
     const block = document.createElement("div");
-    block.className = "cat-block";
+    block.className = "cat-block cat-" + cat.key;
     block.innerHTML = `<div class="cat-head"><span>${cat.title}</span><span class="multi-hint">✓ 可複選</span></div>`;
 
     // Add interactive Taiwan Energy Efficiency Rating selector inside Home Electricity
