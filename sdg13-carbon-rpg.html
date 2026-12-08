@@ -1,0 +1,2597 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>龍埔勇者大戰碳排魔王｜SDG 13 點陣 RPG 冒險</title>
+<style>
+  :root {
+    --dq-bg: #081126;
+    --dq-panel: #0D1B3E;
+    --dq-panel2: #122654;
+    --dq-border: #FFFFFF;
+    --dq-gold: #FBBF24;
+    --dq-green: #22C55E;
+    --dq-cyan: #38BDF8;
+    --dq-red: #EF4444;
+    --dq-orange: #F97316;
+    --dq-muted: #94A3B8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: radial-gradient(circle at top, #132A5E 0%, #070E20 70%);
+    color: #F8FAFC;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  /* Classic DQ Pixel Window */
+  .dq-box {
+    background: var(--dq-panel);
+    border: 3px solid var(--dq-border);
+    box-shadow: 0 0 0 3px #070E20, 4px 4px 0 0 rgba(0,0,0,0.65);
+    border-radius: 6px;
+  }
+  .dq-sub {
+    background: rgba(8, 17, 38, 0.72);
+    border: 2px solid #475569;
+    border-radius: 5px;
+  }
+  canvas.pixel {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+
+  /* Screens */
+  .screen {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 6px 12px;
+  }
+  .screen.active { display: flex; flex-direction: column; gap: 6px; }
+
+  /* ==================== SETUP SCREEN ==================== */
+  .setup-header {
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: linear-gradient(90deg, #0D1B3E 0%, #16376B 60%, #114B47 100%);
+  }
+  .setup-badge {
+    display: inline-block;
+    background: #15803D;
+    border: 2px solid #86EFAC;
+    color: #ECFDF5;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 10px;
+    margin-bottom: 4px;
+  }
+  .setup-header h1 {
+    margin: 0;
+    font-size: 21px;
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 0 #000;
+  }
+  .setup-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+  .setup-card {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .sec-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--dq-gold);
+    border-bottom: 2px dashed rgba(255,255,255,0.25);
+    padding-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    gap: 10px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: #CBD5E1;
+    margin-bottom: 4px;
+  }
+  .field select, .field input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 2px solid #94A3B8;
+    border-radius: 4px;
+    background: #081126;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    font-family: inherit;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--dq-gold);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .hero-card {
+    border: 2px solid #475569;
+    background: #081126;
+    border-radius: 6px;
+    padding: 10px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+    position: relative;
+  }
+  .hero-card:hover { transform: translateY(-2px); border-color: #CBD5E1; }
+  .hero-card.selected {
+    border: 3px solid var(--dq-gold);
+    background: #172B5E;
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+  }
+  .hero-cursor {
+    display: none;
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    color: var(--dq-gold);
+    font-weight: 900;
+    font-size: 14px;
+    animation: blink 0.9s infinite;
+  }
+  .hero-card.selected .hero-cursor { display: block; }
+  .hero-sprite-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 74px;
+    margin-bottom: 4px;
+  }
+  .hero-card strong { display: block; font-size: 14px; color: #FFFFFF; }
+  .hero-card small { display: block; font-size: 11.5px; color: #93C5FD; margin-top: 2px; }
+
+  .stage-preview-list { display: flex; flex-direction: column; gap: 8px; }
+  .stage-preview-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: #081126;
+    border: 2px solid #334155;
+    border-radius: 6px;
+  }
+  .stage-tag {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #1E3A8A;
+    color: #BFDBFE;
+    flex-shrink: 0;
+  }
+  .btn-dq {
+    border: 3px solid #FFFFFF;
+    background: #15803D;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 15px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #000;
+    transition: transform 0.1s ease;
+  }
+  .btn-dq:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-dq:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+  .btn-gold { background: #D97706; color: #FFFBEB; }
+  .btn-blue { background: #1D4ED8; }
+  .btn-dark { background: #1E293B; font-size: 13px; padding: 6px 12px; }
+
+  /* ==================== BATTLE SCREEN ==================== */
+  .hud-bar {
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .hud-left { display: flex; align-items: center; gap: 10px; }
+  .stage-pill {
+    background: #B45309;
+    border: 2px solid #FDE68A;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 900;
+  }
+  .exp-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 210px;
+  }
+  .bar-track {
+    height: 13px;
+    background: #040814;
+    border: 2px solid #CBD5E1;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    transition: width 0.35s ease;
+  }
+  .hud-metrics {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .metric-chip {
+    background: #081126;
+    border: 2px solid #38BDF8;
+    padding: 3px 9px;
+    border-radius: 4px;
+    color: #E0F2FE;
+  }
+
+  /* Unified Diagonal Battlefield Stage (Boss Top-Left, Hero Bottom-Right, ~2/3 screen height) */
+  .battlefield-stage {
+    position: relative;
+    flex: 2.35;
+    min-height: 0;
+    overflow: hidden;
+    background: #091229;
+  }
+  #bgSceneCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+  .biome-badge {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    left: auto;
+    transform: none;
+    z-index: 4;
+    background: rgba(8, 17, 38, 0.86);
+    border: 2px solid #FBBF24;
+    color: #FEF3C7;
+    padding: 1px 10px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  /* Boss Top-Left Sprite & Top-Left Boss HUD (Golden Diagonal Framing) */
+  .boss-sprite-zone {
+    position: absolute;
+    top: 15%;
+    left: 11%;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .sprite-platform {
+    width: 126px;
+    height: 18px;
+    margin-top: -10px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.25) 68%, transparent 72%);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    z-index: -1;
+  }
+  .sprite-platform.hero-plat {
+    width: 96px;
+    height: 15px;
+    margin-top: -8px;
+  }
+  .boss-sprite-holder {
+    transition: transform 0.15s ease, filter 0.15s ease;
+    animation: bossFloat 2.4s ease-in-out infinite;
+  }
+  .boss-sprite-holder.hit {
+    animation: shake 0.32s ease;
+    filter: brightness(2.2) saturate(0.3);
+  }
+  .boss-sprite-holder.frozen {
+    filter: hue-rotate(155deg) saturate(1.4) brightness(1.15);
+  }
+  .boss-hud-card {
+    position: absolute;
+    top: 12px;
+    left: calc(11% + 148px);
+    right: auto;
+    width: 268px;
+    max-width: 34%;
+    z-index: 4;
+    background: rgba(13, 27, 62, 0.90);
+    border: 2px solid #FFFFFF;
+    border-radius: 6px;
+    padding: 6px 9px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.65);
+  }
+  .boss-name { font-size: 13px; font-weight: 900; color: #FDE047; text-shadow: 1.5px 1.5px 0 #000; line-height: 1.25; }
+  .weak-row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+  .weak-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: #7C2D12;
+    border: 1px solid #FDBA74;
+    color: #FFEDD5;
+  }
+  .status-badge {
+    font-size: 10px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #7F1D1D;
+    border: 1px solid #FCA5A5;
+    color: #FEF2F2;
+  }
+  .status-badge.frozen { background: #0C4A6E; border-color: #7DD3FC; color: #E0F2FE; }
+  .status-badge.debuff { background: #581C87; border-color: #E879F9; color: #FAE8FF; }
+  .hp-text-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 800;
+    margin-top: 3px;
+    margin-bottom: 2px;
+  }
+
+  /* Hero Bottom-Right Sprite & Hero HUD (Compact, Symmetrical) */
+  .hero-sprite-zone {
+    position: absolute;
+    bottom: 9%;
+    right: 11%;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .hero-battle-sprite {
+    padding: 2px;
+    transition: transform 0.12s ease;
+  }
+  .hero-battle-sprite canvas {
+    transform: scaleX(-1);
+  }
+  .hero-battle-sprite.hit { animation: shake 0.32s ease; filter: brightness(1.8) sepia(1) hue-rotate(-50deg); }
+  .hero-hud-card {
+    position: absolute;
+    bottom: 12px;
+    right: calc(11% + 110px);
+    left: auto;
+    width: 238px;
+    max-width: 32%;
+    z-index: 4;
+    background: rgba(13, 27, 62, 0.90);
+    border: 2px solid #FFFFFF;
+    border-radius: 6px;
+    padding: 6px 9px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .earth-hud-card {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    width: 256px;
+    max-width: 34%;
+    z-index: 4;
+    background: rgba(13, 27, 62, 0.90);
+    border: 2px solid #FFFFFF;
+    border-radius: 6px;
+    padding: 6px 9px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .thermo-panel {
+    background: rgba(8, 17, 38, 0.85);
+    border: 1px solid #475569;
+    border-radius: 4px;
+    padding: 3px 6px;
+  }
+  .thermo-track {
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #22C55E 0%, #EAB308 32%, #F97316 65%, #DC2626 100%);
+    border: 1px solid #FFFFFF;
+    position: relative;
+    margin: 3px 0 2px;
+  }
+  .thermo-paris {
+    position: absolute;
+    left: 20%;
+    top: -3px;
+    bottom: -3px;
+    width: 3px;
+    background: #FFFFFF;
+  }
+  .thermo-dot {
+    position: absolute;
+    top: -4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2.5px solid #081126;
+    transform: translateX(-50%);
+    transition: left 0.35s ease;
+  }
+  .dmg-pop {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 21px;
+    font-weight: 900;
+    color: #FDE047;
+    text-shadow: 2px 2px 0 #7F1D1D, -1px -1px 0 #000;
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+    z-index: 6;
+  }
+  .dmg-pop.show { animation: floatPop 0.95s ease forwards; }
+
+  /* Attack Projectile FX */
+  .attack-fx {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 0 16px 6px currentColor;
+  }
+  .attack-fx.to-boss {
+    animation: shootToBoss 0.42s ease-out forwards;
+  }
+  .attack-fx.to-hero {
+    animation: shootToHero 0.45s ease-in forwards;
+  }
+  @keyframes shootToBoss {
+    0% { right: 10%; bottom: 20%; opacity: 1; transform: scale(0.8); }
+    100% { right: 82%; bottom: 72%; opacity: 0.2; transform: scale(1.7); }
+  }
+  @keyframes shootToHero {
+    0% { left: 10%; top: 18%; opacity: 1; transform: scale(0.9); }
+    100% { left: 84%; top: 74%; opacity: 0.2; transform: scale(1.8); }
+  }
+
+  /* Dialog Box */
+  .dq-dialog {
+    padding: 5px 12px;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+    background: #081126;
+  }
+  .dialog-msg { font-size: 13px; font-weight: 800; line-height: 1.35; color: #F8FAFC; }
+  .combo-hint-pill {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: #1E293B;
+    border: 1.5px solid #64748B;
+    color: #CBD5E1;
+    flex-shrink: 0;
+  }
+  .combo-hint-pill.ready {
+    background: #78350F;
+    border-color: #FBBF24;
+    color: #FEF3C7;
+  }
+
+  /* Lower Command Deck */
+  .command-deck {
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 0.95;
+    min-height: 0;
+  }
+  .cmd-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .tab-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab-btn {
+    border: 2px solid #475569;
+    background: #081126;
+    color: #CBD5E1;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    border-color: var(--dq-gold);
+    background: #1E3A8A;
+    color: #FFFFFF;
+  }
+  .cmd-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding-top: 9px;
+  }
+  .skill-btn {
+    border: 2px solid #475569;
+    background: #081126;
+    color: #F8FAFC;
+    border-radius: 6px;
+    padding: 5px 7px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 7px;
+    position: relative;
+    transition: border-color 0.12s ease, transform 0.1s ease;
+  }
+  .skill-icon-box {
+    width: 30px;
+    height: 30px;
+    background: #111D3B;
+    border: 1.5px solid #475569;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .skill-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .skill-btn:hover:not(:disabled) {
+    border-color: #FFFFFF;
+    background: #172B5E;
+    transform: translateY(-1px);
+  }
+  .skill-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .skill-btn.weak-hit { border-color: #4ADE80; }
+  .skill-btn.combo-ready {
+    border: 2.5px solid var(--dq-gold);
+    background: #2E1A07;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+  }
+  .skill-btn.ultimate {
+    grid-column: 1 / -1;
+    background: linear-gradient(90deg, #92400E 0%, #B45309 50%, #15803D 100%);
+    border: 3px solid #FDE047;
+    flex-direction: row;
+    align-items: center;
+    padding: 9px 14px;
+  }
+  .skill-title { font-size: 13px; font-weight: 900; line-height: 1.3; }
+  .skill-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+    color: #93C5FD;
+  }
+  .badge-float {
+    position: absolute;
+    top: -7px;
+    right: 6px;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .badge-combo { background: #F59E0B; color: #081126; }
+  .badge-weak { background: #22C55E; color: #052E16; }
+
+  .item-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .item-btn {
+    border: 2px solid #38BDF8;
+    background: #081126;
+    color: #F8FAFC;
+    border-radius: 6px;
+    padding: 10px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .item-btn:hover:not(:disabled) { background: #14326B; border-color: #FFFFFF; }
+  .item-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .combo-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .combo-guide-card {
+    background: #081126;
+    border: 2px solid #475569;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  /* ==================== MODALS (QUIZ / STAGE CLEAR / RETRY) ==================== */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 8, 20, 0.84);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal-box {
+    max-width: 620px;
+    width: 100%;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .quiz-opt {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border: 2px solid #64748B;
+    background: #081126;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--dq-gold); background: #172B5E; }
+  .quiz-opt.correct { border-color: #4ADE80; background: #14532D; }
+  .quiz-opt.wrong { border-color: #F87171; background: #7F1D1D; }
+
+  /* ==================== VICTORY / SEAL CONTRACT ==================== */
+  .victory-grid {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+  .contract-preview {
+    background: #FFFFFF;
+    color: #0F172A;
+    border: 4px solid #143D2A;
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+  .contract-top {
+    background: linear-gradient(135deg, #143D2A, #0F766E);
+    color: #FFFFFF;
+    padding: 10px 14px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .days-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    text-align: center;
+  }
+  .day-box {
+    border: 1.5px dashed #143D2A;
+    background: #F0FDF4;
+    border-radius: 6px;
+    padding: 5px 2px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .pledge-editor {
+    width: 100%;
+    padding: 9px 10px;
+    border: 2px solid #94A3B8;
+    border-radius: 6px;
+    background: #081126;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  @keyframes bossFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    50% { transform: translateX(8px); }
+    75% { transform: translateX(-5px); }
+  }
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0.15; }
+  }
+  @keyframes floatPop {
+    0% { opacity: 1; transform: translateY(8px) scale(0.9); }
+    40% { opacity: 1; transform: translateY(-10px) scale(1.12); }
+    100% { opacity: 0; transform: translateY(-28px) scale(1); }
+  }
+
+  @media (max-width: 960px) {
+    body { height: auto; overflow: auto; }
+    .setup-grid, .victory-grid { grid-template-columns: 1fr; }
+    .battlefield-stage { min-height: 300px; }
+    .boss-hud-card, .hero-hud-card { max-width: 62%; font-size: 11px; }
+    .cmd-grid { grid-template-columns: repeat(2, 1fr); }
+    .item-grid, .combo-guide-grid, .form-row { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    body { background: #FFFFFF !important; height: auto !important; overflow: visible !important; }
+    .no-print, #setupScreen, #battleScreen, .modal-backdrop { display: none !important; }
+    #victoryScreen { display: block !important; padding: 0 !important; }
+    .victory-grid { display: block !important; }
+    .victory-left { display: none !important; }
+    .contract-preview { border: 3px solid #143D2A !important; box-shadow: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== 1. SETUP SCREEN ==================== -->
+<section id="setupScreen" class="screen active">
+  <div class="dq-box setup-header">
+    <div>
+      <div class="setup-badge">龍埔國小 115上 六年級國際教育｜SDG 13 氣候行動</div>
+      <h1>⚔️ 龍埔勇者大戰碳排魔王（8-bit 點陣冒險版）</h1>
+    </div>
+    <button class="btn-dq btn-dark" id="soundBtnSetup" onclick="toggleSound()">🔊 8-bit 音效：開</button>
+  </div>
+
+  <div class="setup-grid">
+    <div class="dq-box setup-card">
+      <div class="sec-title"><span>1. 勇者冒險登錄（班級、座號、勇者名稱）</span></div>
+      <div class="form-row">
+        <div class="field">
+          <label for="stuClass">班級</label>
+          <select id="stuClass">
+            <option>601</option><option>602</option><option>603</option>
+            <option>604</option><option>605</option><option>606</option>
+            <option>607</option><option selected>608</option><option>609</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="stuSeat">座號</label>
+          <input id="stuSeat" type="number" min="1" max="35" value="1" />
+        </div>
+        <div class="field">
+          <label for="stuName">姓名（勇者名稱）</label>
+          <input id="stuName" type="text" placeholder="請輸入姓名" maxlength="14" />
+        </div>
+      </div>
+
+      <div class="sec-title"><span>2. 選擇你的點陣勇者外觀</span><span style="font-size:12px;color:#93C5FD;">點擊角色切換</span></div>
+      <div class="hero-grid" id="heroChoices"></div>
+
+      <div class="dq-sub" style="padding:10px 12px;font-size:12.5px;line-height:1.55;color:#E2E8F0;">
+        <strong style="color:#FBBF24;">💡 冒險小秘訣：</strong>
+        針對魔王「弱點屬性」出招可拿額外 EXP；連續兩回合搭配<strong>科學減碳 Combo</strong>（例如「冷氣 26°C」接「1 級節能標章」）會觸發<strong>凍結、回血或超級爆擊</strong>！
+      </div>
+    </div>
+
+    <div class="dq-box setup-card" style="justify-content:space-between;">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="sec-title"><span>3. 三大碳排魔王關卡預告</span></div>
+        <div class="stage-preview-list">
+          <div class="stage-preview-item">
+            <canvas id="prevBoss0" class="pixel" width="48" height="48"></canvas>
+            <div>
+              <span class="stage-tag">第 1 關｜🏜️ 旱地平原</span>
+              <strong style="font-size:13.5px;margin-left:6px;">📺 空轉待機怪・吃電史萊姆王</strong>
+              <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;">弱點：🏫 校園節能、🍽️ 飲食減廢（220 HP）</div>
+            </div>
+          </div>
+          <div class="stage-preview-item">
+            <canvas id="prevBoss1" class="pixel" width="48" height="48"></canvas>
+            <div>
+              <span class="stage-tag" style="background:#0E7490;">第 2 關｜🌊 暴風海岸</span>
+              <strong style="font-size:13.5px;margin-left:6px;">❄️ 吃電冰火龍・耗電巨獸</strong>
+              <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;">弱點：🏠 居家節能、🚗 交通（含 5 級耗電護盾・400 HP）</div>
+            </div>
+          </div>
+          <div class="stage-preview-item">
+            <canvas id="prevBoss2" class="pixel" width="48" height="48"></canvas>
+            <div>
+              <span class="stage-tag" style="background:#991B1B;">第 3 關｜🌋 火焰山丘</span>
+              <strong style="font-size:13.5px;margin-left:6px;">🌋 +4.0°C 灼熱碳排大魔王</strong>
+              <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;">弱點：每回合輪換弱點＋解鎖「龍埔 250 人合體技」（580 HP）</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-dq btn-gold" style="width:100%;font-size:17px;padding:12px;" onclick="startAdventure()">
+        ▶ 開始冒險（進入第 1 關）
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 2. BATTLE SCREEN ==================== -->
+<section id="battleScreen" class="screen">
+  <div class="dq-box hud-bar">
+    <div class="hud-left">
+      <span class="stage-pill" id="hudStage">第 1 / 3 關</span>
+      <canvas id="hudHeroMini" class="pixel" width="32" height="32"></canvas>
+      <div>
+        <div style="font-size:13.5px;font-weight:900;">
+          <span id="hudPlayer">608班 1號 勇者</span>
+          <span style="color:#FBBF24;margin-left:6px;" id="hudLevelTitle">LV.1 減碳見習勇者</span>
+        </div>
+        <div class="exp-wrap">
+          <span style="font-size:11px;font-weight:800;color:#93C5FD;">EXP</span>
+          <div class="bar-track" style="flex:1;height:10px;">
+            <div id="hudExpFill" class="bar-fill" style="width:0%;background:#38BDF8;"></div>
+          </div>
+          <span id="hudExpText" style="font-size:11px;font-weight:800;color:#CBD5E1;">0 / 100</span>
+        </div>
+      </div>
+    </div>
+    <div class="hud-metrics">
+      <div class="metric-chip">🌿 已減碳：<span id="hudSavedKg">0.00</span> kg</div>
+      <div class="metric-chip" style="border-color:#FBBF24;color:#FEF3C7;">🎈 少吹 <span id="hudBalloons">0</span> 顆氣球</div>
+      <button class="btn-dq btn-dark" id="soundBtnBattle" onclick="toggleSound()">🔊 音效：開</button>
+    </div>
+  </div>
+
+  <!-- Unified Diagonal Battlefield Stage -->
+  <div class="dq-box battlefield-stage">
+    <canvas id="bgSceneCanvas" class="pixel" width="320" height="120"></canvas>
+    <div class="biome-badge" id="biomeBadge">🏜️ 戰鬥現場：旱地平原</div>
+    <div id="attackFx" class="attack-fx"></div>
+
+    <!-- Boss Top-Left Sprite -->
+    <div class="boss-sprite-zone">
+      <div id="bossSpriteHolder" class="boss-sprite-holder">
+        <canvas id="bossCanvas" class="pixel" width="140" height="140"></canvas>
+      </div>
+      <div class="sprite-platform"></div>
+      <div id="dmgPop" class="dmg-pop">-85!</div>
+    </div>
+
+    <!-- Boss Top-Left HUD -->
+    <div class="boss-hud-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+        <div class="boss-name" id="bossName">📺 空轉待機怪・吃電史萊姆王</div>
+      </div>
+      <div class="weak-row" id="bossWeakRow"></div>
+      <div id="bossStatusRow" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;"></div>
+      <div class="hp-text-row">
+        <span style="color:#FCA5A5;">魔王 HP：<strong id="bossHpText">180 / 180</strong></span>
+        <span style="color:#FDE047;">≈ <strong id="bossCarbonEq">1.80</strong> kg（<strong id="bossBallEq">90</strong> 顆氣球）</span>
+      </div>
+      <div class="bar-track" style="height:10px;">
+        <div id="bossHpFill" class="bar-fill" style="width:100%;background:linear-gradient(90deg,#EF4444,#F97316);"></div>
+      </div>
+    </div>
+
+    <!-- Earth Warming Thermometer (Independent Bottom-Left Card) -->
+    <div class="earth-hud-card">
+      <div class="thermo-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:900;">
+          <span>🌡️ 地球溫度計（1.5°C 防線）</span>
+          <span id="earthTempText" style="font-size:14px;color:#F97316;">+2.1°C</span>
+        </div>
+        <div class="thermo-track">
+          <div class="thermo-paris" title="1.5°C 防線"></div>
+          <div id="earthTempDot" class="thermo-dot" style="left:35%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#94A3B8;font-weight:700;">
+          <span>+1.0°C</span><span style="color:#FFFFFF;">▲ 1.5°C</span><span>+2.5°C</span><span>+4.0°C</span>
+        </div>
+      </div>
+      <div style="font-size:11px;color:#CBD5E1;font-weight:800;display:flex;justify-content:space-between;">
+        <span>⚡ 技能威力 <strong id="heroAtkMult" style="color:#4ADE80;">1.00×</strong></span>
+        <span>🔥 Combo <strong id="hudComboCount" style="color:#FBBF24;">0</strong> 次</span>
+      </div>
+    </div>
+
+    <!-- Hero Bottom-Right HUD -->
+    <div class="hero-hud-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:900;">
+        <span id="heroCardName">勇者（LV.1）</span>
+        <span style="color:#4ADE80;">HP <span id="heroHpText">100 / 100</span></span>
+      </div>
+      <div class="bar-track" style="height:10px;">
+        <div id="heroHpFill" class="bar-fill" style="width:100%;background:linear-gradient(90deg,#22C55E,#4ADE80);"></div>
+      </div>
+      <div id="heroBuffRow" style="display:flex;gap:4px;flex-wrap:wrap;min-height:18px;"></div>
+    </div>
+
+    <!-- Hero Bottom-Right Sprite -->
+    <div class="hero-sprite-zone">
+      <div id="heroDmgPop" class="dmg-pop" style="color:#EF4444;">-22!</div>
+      <div id="heroBattleSpriteWrap" class="hero-battle-sprite">
+        <canvas id="battleHeroCanvas" class="pixel" width="96" height="96"></canvas>
+      </div>
+      <div class="sprite-platform hero-plat"></div>
+    </div>
+  </div>
+
+  <!-- DQ Message Box -->
+  <div class="dq-box dq-dialog">
+    <div class="dialog-msg" id="dialogMsg">▶ 遭遇了「空轉待機怪・吃電史萊姆王」！請選擇減碳技能迎戰！</div>
+    <div class="combo-hint-pill" id="comboHintPill">下一招 Combo：尚未蓄力</div>
+  </div>
+
+  <!-- Lower Command Deck -->
+  <div class="dq-box command-deck">
+    <div class="cmd-tabs">
+      <div class="tab-btns">
+        <button class="tab-btn active" id="tabSkills" onclick="switchCmdTab('skills')">⚔️ 減碳技能</button>
+        <button class="tab-btn" id="tabItems" onclick="switchCmdTab('items')">🎒 永續道具</button>
+        <button class="tab-btn" id="tabGuide" onclick="switchCmdTab('guide')">📖 Combo 秘笈</button>
+      </div>
+      <div style="font-size:11.5px;font-weight:800;color:#93C5FD;" id="turnIndicator">第 1 回合・輪到勇者出招！</div>
+    </div>
+
+    <div class="cmd-body">
+      <div id="cmdSkills" class="cmd-grid"></div>
+      <div id="cmdItems" class="item-grid" style="display:none;"></div>
+      <div id="cmdGuide" class="combo-guide-grid" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 3. VICTORY / SEAL CONTRACT ==================== -->
+<section id="victoryScreen" class="screen">
+  <div class="dq-box setup-header no-print">
+    <div>
+      <div class="setup-badge" style="background:#B45309;border-color:#FDE68A;">🏆 全關卡制霸！LV.4 龍埔氣候傳說勇者誕生</div>
+      <h1>🛡️ 龍埔勇者 7 日微氣候封印契約</h1>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-dq btn-gold" onclick="window.print()">🖨️ 列印 / 另存 PDF（上傳 Classroom）</button>
+      <button class="btn-dq btn-blue" onclick="restartFullGame()">🔄 再玩一次</button>
+    </div>
+  </div>
+
+  <div class="victory-grid">
+    <div class="dq-box setup-card victory-left no-print">
+      <div class="sec-title"><span>🎉 勇者冒險戰績統計</span></div>
+      <div style="display:flex;align-items:center;gap:12px;background:#081126;border:2px solid #FBBF24;padding:10px;border-radius:6px;">
+        <canvas id="victoryHeroCanvas" class="pixel" width="64" height="64"></canvas>
+        <div style="font-size:13px;line-height:1.6;">
+          <div style="font-weight:900;font-size:15px;color:#FDE047;" id="vHeroSummary">608班 1號 勇者（LV.4）</div>
+          <div>🌿 戰役累積減碳：<strong id="vSavedKg" style="color:#4ADE80;">0.00 kg</strong>（少吹 <strong id="vBalloons">0</strong> 顆氣球）</div>
+          <div>🔥 觸發科學 Combo：<strong id="vCombos">0</strong> 次 ｜ 突襲問答：<strong id="vQuizScore">0 / 3</strong> 題</div>
+          <div>🌳 龍埔 250 人 × 7 天合體威力：約拯救 <strong id="vTrees" style="color:#86EFAC;">0</strong> 棵大樹年吸碳！</div>
+        </div>
+      </div>
+
+      <div class="sec-title"><span>✍️ 微調你的 7 日封印契約（可自由編輯）</span></div>
+      <textarea id="pledgeTextarea" class="pledge-editor" rows="5" oninput="syncContractPreview()"></textarea>
+      <div class="field">
+        <label for="campusIdeaInput">給龍埔校園的 1 個減碳妙點子（選填）：</label>
+        <input id="campusIdeaInput" type="text" placeholder="例如：每班下課記得關電子白板大屏與充電線！" oninput="syncContractPreview()" />
+      </div>
+    </div>
+
+    <div class="contract-preview">
+      <div class="contract-top">
+        <div>
+          <div style="font-size:11px;font-weight:800;opacity:0.9;">龍埔國小 115上 六年級國際教育｜SDG 13 氣候行動</div>
+          <div style="font-size:18px;font-weight:900;">🛡️ 龍埔勇者 7 日微氣候封印契約</div>
+        </div>
+        <div style="background:#FBBF24;color:#143D2A;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900;">
+          👑 LV.4 氣候傳說勇者
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13.5px;border-bottom:1.5px solid #CBD5E1;padding-bottom:6px;">
+        <span>班級：<span id="cClass">608</span> 班</span>
+        <span>座號：<span id="cSeat">1</span> 號</span>
+        <span>勇者：<span id="cName">勇者</span></span>
+      </div>
+
+      <div style="background:#F0FDF4;border:2px solid #86EFAC;border-radius:8px;padding:10px 12px;">
+        <div style="font-size:12.5px;font-weight:900;color:#166534;margin-bottom:4px;">⚔️ 我的專屬 3 大減碳封印技能（未來 7 天每日實踐）：</div>
+        <div id="cPledgeText" style="font-size:13px;font-weight:700;white-space:pre-line;line-height:1.6;color:#0F172A;"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
+        <div style="background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:7px;padding:7px 9px;">
+          <strong>🌿 冒險累計減碳成果</strong><br/>
+          <span id="cCarbonResult">0.00 kg CO₂e（0 顆排碳氣球）</span>
+        </div>
+        <div style="background:#FEFCE8;border:1.5px solid #FDE047;border-radius:7px;padding:7px 9px;">
+          <strong>🚀 250 人 × 7 天乘數效應</strong><br/>
+          <span id="cTeamResult">全六年級拯救 0 棵大樹！</span>
+        </div>
+      </div>
+
+      <div style="font-size:12.5px;font-weight:800;">🏫 給龍埔校園的減碳妙點子：<span id="cCampusIdea" style="font-weight:600;color:#334155;">（尚未填寫）</span></div>
+
+      <div>
+        <div style="font-size:12.5px;font-weight:900;margin-bottom:4px;">📅 7 日封印打卡紀錄（完成打 ✓）：</div>
+        <div class="days-row">
+          <div class="day-box">Day 1<br/>☐</div>
+          <div class="day-box">Day 2<br/>☐</div>
+          <div class="day-box">Day 3<br/>☐</div>
+          <div class="day-box">Day 4<br/>☐</div>
+          <div class="day-box">Day 5<br/>☐</div>
+          <div class="day-box">Day 6<br/>☐</div>
+          <div class="day-box">Day 7<br/>☐</div>
+        </div>
+      </div>
+
+      <div style="border:1.5px solid #94A3B8;border-radius:7px;padding:8px 10px;font-size:12px;">
+        <div><strong>🤝 同儕／家長見證簽名：</strong>____________________　<strong>鼓勵一句話：</strong>____________________</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODALS ==================== -->
+<!-- Quiz Modal -->
+<div id="quizModal" class="modal-backdrop">
+  <div class="dq-box modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="background:#B91C1C;border:2px solid #FCA5A5;padding:3px 10px;border-radius:4px;font-size:12.5px;font-weight:900;">⚡ 魔王突襲問答！答對完美格擋＋反擊！</span>
+      <span style="font-size:12px;font-weight:800;color:#FBBF24;">獎勵：0 傷害＋反擊＋30 EXP</span>
+    </div>
+    <div id="quizQuestion" style="font-size:15.5px;font-weight:900;line-height:1.5;color:#FEF08A;"></div>
+    <div id="quizOptions" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <div id="quizFeedback" style="display:none;background:#081126;border:2px solid #38BDF8;padding:10px;border-radius:5px;font-size:13px;line-height:1.5;"></div>
+    <button id="quizContinueBtn" class="btn-dq btn-gold" style="display:none;" onclick="closeQuizModal()">▶ 繼續戰鬥</button>
+  </div>
+</div>
+
+<!-- Stage Clear / Retry Modal -->
+<div id="stageModal" class="modal-backdrop">
+  <div class="dq-box modal-box" style="text-align:center;">
+    <div id="stageModalTitle" style="font-size:21px;font-weight:900;color:#FDE047;">🎉 魔王封印成功！</div>
+    <div id="stageModalBody" style="font-size:14px;line-height:1.65;color:#E2E8F0;background:#081126;border:2px solid #475569;padding:12px;border-radius:6px;text-align:left;"></div>
+    <button id="stageModalBtn" class="btn-dq btn-gold" onclick="handleStageModalAction()">▶ 前往下一關</button>
+  </div>
+</div>
+
+<script>
+// ==================== 1. PIXEL ART SPRITE MATRICES ====================
+const HERO_DEFS = [
+  {
+    id: "boy",
+    name: "藍甲勇者",
+    role: "物理減碳劍士",
+    palette: {
+      ".": null, "K": "#0F172A", "S": "#FDE68A", "H": "#78350F",
+      "B": "#2563EB", "L": "#60A5FA", "R": "#DC2626", "W": "#F8FAFC", "G": "#FBBF24"
+    },
+    grid: [
+      "....KKKKKK......",
+      "...KHHHHHHK.....",
+      "..KHHHHHHHHK....",
+      "..KHHSSSSHHK....",
+      "..KHSSKSSKHK....",
+      "..KHSSSSSSHK....",
+      "...KSSSSSSK.....",
+      "..KBBBBBBBBK..KW",
+      ".KRBBGGGGGBBK.KW",
+      ".KRBBLLLLLBBKKWK",
+      ".K.KBBBBBBBK.KGK",
+      "...KBBBBBBBK..K.",
+      "...KBBKKKBBK....",
+      "...KBBK.KBBK....",
+      "..KHHHK.KHHHK...",
+      "..KKKK...KKKK..."
+    ]
+  },
+  {
+    id: "girl",
+    name: "翠綠賢者",
+    role: "節能魔法導師",
+    palette: {
+      ".": null, "K": "#0F172A", "S": "#FDE68A", "Y": "#F59E0B",
+      "G": "#16A34A", "L": "#86EFAC", "W": "#F8FAFC", "T": "#92400E"
+    },
+    grid: [
+      "....KKKKKK......",
+      "...KYYYYYYK..KLK",
+      "..KYYYYGGGGK.KLK",
+      "..KYYSSSSYYK..K.",
+      "..KYSSKSSKYK..T.",
+      "..KYSSSSSSYK..T.",
+      "...KSSSSSSK...T.",
+      "..KGGGGGGGGK..T.",
+      ".KLGGLLLLGGKKKT.",
+      ".KLGGGGGGGGK..T.",
+      "..KGGGGGGGGK..T.",
+      "...KGGLLGGK...T.",
+      "...KGGGGGGK.....",
+      "...KGGKKGGK.....",
+      "..KTTK..KTTK....",
+      "..KKK....KKK...."
+    ]
+  },
+  {
+    id: "cat",
+    name: "碳偵探橘貓",
+    role: "敏捷永續偵探",
+    palette: {
+      ".": null, "K": "#0F172A", "O": "#F97316", "W": "#FFFBEB",
+      "B": "#78350F", "G": "#15803D", "L": "#4ADE80", "P": "#FB7185"
+    },
+    grid: [
+      "...KK....KK.....",
+      "..KBBKKKKBBK....",
+      "..KBBBBBBBBK....",
+      ".KBBBBBBBBBBK...",
+      "..KOOKKKKOOK....",
+      "..KOWKWWKWOK....",
+      "..KOOWPPWOOK....",
+      "...KWWWWWWK.....",
+      "..KGGGGGGGGK....",
+      ".KGGGLLLLGGGK...",
+      ".KOOOGGGGGOOOK..",
+      "..K.KGGGGGK.KK..",
+      "....KOOOOOK.KO..",
+      "....KOOKKOOKKO..",
+      "...KWWK..KWWK...",
+      "...KKK....KKK..."
+    ]
+  }
+];
+
+const BOSS_SPRITES = [
+  {
+    // Stage 1: Electric Slime King with Smartboard Crown
+    palette: {
+      ".": null, "K": "#0F172A", "B": "#0284C7", "C": "#38BDF8",
+      "Y": "#FACC15", "W": "#FFFFFF", "R": "#EF4444", "M": "#334155"
+    },
+    grid: [
+      "......KKKKKKKK......",
+      ".....KMMMMMMMMK.....",
+      ".....KMYYYYYYMK.....",
+      ".....KMMMMMMMMK.....",
+      "......KKKKKKKK......",
+      "......KBBBBBBK......",
+      "....KKBBBBBBBBKK....",
+      "...KBBCCCCCCCCBBK...",
+      "..KBBCCBBBBBBCCBBK..",
+      "..KBCBWKWBBWKWBCBK..",
+      ".KBBCCWKWBBWKWCCBBK.",
+      ".KBBBBBBBBBBBBBBBBK.",
+      ".KBBBRRRRRRRRRRBBBK.",
+      ".KBBBRWWWWWWWWRBBBK.",
+      ".KBBBBBBBBBBBBBBBBK.",
+      "..KBBBBBBYYBBBBBBK..",
+      "..KBBBBYYYYYYBBBBK..",
+      "...KKKKKKKKKKKKKK...",
+      "....................",
+      "....................",
+    ]
+  },
+  {
+    // Stage 2: Frost-Fire Appliance Dragon ("5級" high-power beast)
+    palette: {
+      ".": null, "K": "#0F172A", "P": "#7C3AED", "L": "#C084FC",
+      "C": "#06B6D4", "R": "#EF4444", "Y": "#FDE047", "W": "#FFFFFF"
+    },
+    grid: [
+      "..KK............KK..",
+      ".KYYK..........KYYK.",
+      "..KPPKK......KKPPK..",
+      "...KPPPKKKKKKPPPK...",
+      "..KPPPPPPPPPPPPPPK..",
+      ".KPPPWWKPPPPKWWPPPK.",
+      ".KPPPWKPPPPPPKWPPPK.",
+      ".KPPPPPPYYYYPPPPPPK.",
+      "..KPPPRRRRRRRRPPPK..",
+      "KCCKPPPPPPPPPPPPKRRK",
+      "KCCCKPPLLLLLLPPKRRRK",
+      ".KCCKPPPLLLLPPPKRRK.",
+      "..KKKPPPPPPPPPPKKK..",
+      "...KPPPPYYYYPPPPK...",
+      "...KPPPKKKKKKPPPK...",
+      "..KPPPK......KPPPK..",
+      "..KCCK........KRRK..",
+      ".KWWK..........KWWK.",
+      ".KKK............KKK.",
+      "....................",
+    ]
+  },
+  {
+    // Stage 3: +4.0C Obsidian Carbon Dragon King
+    palette: {
+      ".": null, "K": "#090D16", "D": "#1E293B", "R": "#DC2626",
+      "O": "#F97316", "Y": "#FACC15", "G": "#64748B", "W": "#FFFFFF"
+    },
+    grid: [
+      ".KKK............KKK.",
+      ".KGGK..KK..KK..KGGK.",
+      "..KGGKKRRKKRRKKGGK..",
+      "...KDDDDDDDDDDDDK...",
+      "..KDDDRRRRRRRRDDDK..",
+      ".KDDDRYYKDDKYYRDDDK.",
+      ".KDDDYYWKDDKWYYDDDK.",
+      ".KDDDDDDDOODDDDDDDK.",
+      "KKDDDDORRRRRRODDDDKK",
+      "KGGKDDORWWWWRODDKGGK",
+      "KGGKDDDOOOOOODDDKGGK",
+      ".KGGKDDDDYYDDDDKGGK.",
+      "..KKKDDDRRRRDDDKKK..",
+      "...KDDDRROORRDDDKK..",
+      "...KDDDOOYYOODDDK...",
+      "..KDDDKDDDDDDKDDDK..",
+      "..KRRK.KDDDDK.KRRK..",
+      ".KYYK...KDDK...KYYK.",
+      ".KKK....KKKK....KKK.",
+      "....................",
+    ]
+  }
+];
+
+const SKILL_SPRITES = {
+  act_lunch: {
+    palette: { ".": null, "K": "#0F172A", "W": "#F8FAFC", "S": "#94A3B8", "Y": "#FACC15", "G": "#4ADE80" },
+    grid: [
+      "............",
+      "..KKKKKKKK..",
+      ".KWWWWWWWWK.",
+      "KWSSSSSSSSWK",
+      "KWSWWWWWWWSK",
+      "KWSSGGGGSSWK",
+      "KWSYYYYYYWSK",
+      "KWSSSSSSSSWK",
+      ".KWWWWWWWWK.",
+      "..KKKKKKKK..",
+      "....KYYK....",
+      "............"
+    ]
+  },
+  act_veg: {
+    palette: { ".": null, "K": "#0F172A", "G": "#16A34A", "L": "#86EFAC", "O": "#F97316", "T": "#78350F" },
+    grid: [
+      "......KKKK..",
+      ".....KLLLLK.",
+      "....KLGGGGLK",
+      "...KLGGGGGGK",
+      "..KGGGGGGGK.",
+      ".KGGGGGGGK..",
+      ".KGGLLGGK...",
+      "..KGGGGK....",
+      "..KTKKK.....",
+      ".KTTK.......",
+      ".KKK........",
+      "............"
+    ]
+  },
+  act_board: {
+    palette: { ".": null, "K": "#0F172A", "M": "#334155", "B": "#0284C7", "C": "#38BDF8", "R": "#EF4444" },
+    grid: [
+      "............",
+      ".KKKKKKKKKK.",
+      ".KMMMMMMMMK.",
+      ".KMCCCCCCMK.",
+      ".KMCBBBBCMK.",
+      ".KMCBKKBCMK.",
+      ".KMCCCCCCMK.",
+      ".KMMMMMRRMK.",
+      ".KKKKKKKKKK.",
+      "....KMMK....",
+      "..KKKKKKKK..",
+      "............"
+    ]
+  },
+  act_empty: {
+    palette: { ".": null, "K": "#0F172A", "Y": "#FACC15", "S": "#64748B", "W": "#FFFFFF", "G": "#22C55E" },
+    grid: [
+      "....KKKK....",
+      "...KYYYYK...",
+      "..KYYWWYYK..",
+      "..KYYYYYYK..",
+      "...KYYYYK...",
+      "....KSSK....",
+      "....KSSK....",
+      "..KKKGGKKK..",
+      ".KGGGGGGGGK.",
+      "....KKKK....",
+      "............",
+      "............"
+    ]
+  },
+  act_ac26: {
+    palette: { ".": null, "K": "#0F172A", "W": "#F8FAFC", "C": "#38BDF8", "B": "#0284C7" },
+    grid: [
+      "............",
+      ".KKKKKKKKKK.",
+      ".KWWWWWWWWK.",
+      ".KWCCCCCCWK.",
+      ".KWWWWWWWWK.",
+      ".KKKKKKKKKK.",
+      "..KCCKKCCK..",
+      ".KCK.KK.KCK.",
+      "..KBB..BBK..",
+      "...K....K...",
+      "............",
+      "............"
+    ]
+  },
+  act_label1: {
+    palette: { ".": null, "K": "#0F172A", "Y": "#FACC15", "G": "#16A34A", "W": "#FFFFFF", "O": "#F97316" },
+    grid: [
+      "..KKKKKKKK..",
+      ".KYYYYYYYYK.",
+      ".KYGGGGGGYK.",
+      ".KYGGWWGGYK.",
+      ".KYGGGWGGYK.",
+      ".KYGGGWGGYK.",
+      ".KYGGGGGGYK.",
+      ".KYYYYYYYYK.",
+      "..KOOOOOOK..",
+      "...KOOOOOK..",
+      "....KKKKK...",
+      "............"
+    ]
+  },
+  act_walk: {
+    palette: { ".": null, "K": "#0F172A", "G": "#22C55E", "L": "#86EFAC", "S": "#38BDF8", "W": "#FFFFFF" },
+    grid: [
+      "............",
+      "..KK....KK..",
+      ".KLLK..KLLK.",
+      "..KGGKKGGK..",
+      "...KWWWWK...",
+      "..KSSSSSSK..",
+      ".KSWK..KWSK.",
+      "KSSK....KSSK",
+      ".KK......KK.",
+      "............",
+      "............",
+      "............"
+    ]
+  },
+  act_bottle: {
+    palette: { ".": null, "K": "#0F172A", "C": "#0EA5E9", "L": "#7DD3FC", "W": "#FFFFFF", "G": "#22C55E" },
+    grid: [
+      "....KKKK....",
+      "....KGGK....",
+      "...KWWWWK...",
+      "..KCCCCCCK..",
+      "..KCLWWLCK..",
+      "..KCLCCLCK..",
+      "..KCCCCCCK..",
+      "..KCCCCCCK..",
+      "..KLLLLLLK..",
+      "...KKKKKK...",
+      "............",
+      "............"
+    ]
+  }
+};
+
+const ITEM_SPRITES = {
+  bottle: {
+    palette: { ".": null, "K": "#0F172A", "C": "#0EA5E9", "L": "#7DD3FC", "W": "#FFFFFF", "G": "#22C55E" },
+    grid: [
+      "....KKKK....",
+      "....KGGK....",
+      "...KWWWWK...",
+      "..KCCCCCCK..",
+      "..KCLWWLCK..",
+      "..KCLCCLCK..",
+      "..KCCCCCCK..",
+      "..KCCCCCCK..",
+      "..KCCCCCCK..",
+      "..KLLLLLLK..",
+      "...KKKKKK...",
+      "............"
+    ]
+  },
+  tree: {
+    palette: { ".": null, "K": "#0F172A", "G": "#15803D", "L": "#4ADE80", "T": "#78350F" },
+    grid: [
+      "....KKKK....",
+      "...KLLLLK...",
+      "..KLLGGLLK..",
+      ".KLGGGGGGGK.",
+      ".KGGGGGGGGK.",
+      "..KGGGGGGK..",
+      "...KKKKKK...",
+      "....KTTK....",
+      "....KTTK....",
+      "...KTTTTK...",
+      "...KKKKKK...",
+      "............"
+    ]
+  },
+  label: {
+    palette: { ".": null, "K": "#0F172A", "Y": "#FACC15", "O": "#F97316", "G": "#16A34A", "W": "#FFFFFF" },
+    grid: [
+      "..KKKKKKKK..",
+      ".KYYYYYYYYK.",
+      ".KYWWYYWWYK.",
+      ".KYWGGGGWYK.",
+      ".KYWGWWGWYK.",
+      ".KYWGGGGWYK.",
+      ".KYYYYYYYYK.",
+      "..KOOOOOOK..",
+      "...KOOOOOK..",
+      "....KOOOK...",
+      ".....KKK....",
+      "............"
+    ]
+  }
+};
+
+function renderPixelSprite(canvas, spriteDef, scale) {
+  if (!canvas || !spriteDef) return;
+  const rows = spriteDef.grid.length;
+  const cols = spriteDef.grid[0].length;
+  canvas.width = cols * scale;
+  canvas.height = rows * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let r = 0; r < rows; r++) {
+    const line = spriteDef.grid[r];
+    for (let c = 0; c < cols; c++) {
+      const ch = line[c];
+      const color = spriteDef.palette[ch];
+      if (color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(c * scale, r * scale, scale, scale);
+      }
+    }
+  }
+}
+
+function renderBiomeBackdrop(stageIdx) {
+  const c = document.getElementById("bgSceneCanvas");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const W = 320, H = 120;
+  c.width = W; c.height = H;
+
+  if (stageIdx === 0) {
+    // Stage 0: Dry Cracked Plains (natural layered desert & irregular cracks)
+    const sky = ["#451A03", "#78350F", "#B45309", "#D97706", "#F59E0B"];
+    sky.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(0, i * 11, W, 11); });
+    // Scorching pixel sun + halo
+    ctx.fillStyle = "#FDE68A"; ctx.fillRect(198, 10, 18, 18);
+    ctx.fillStyle = "#FEF08A"; ctx.fillRect(200, 12, 14, 14);
+    // Layered distant mesas & ridges
+    ctx.fillStyle = "#92400E";
+    ctx.fillRect(0, 44, 320, 12);
+    ctx.fillStyle = "#7C2D12";
+    ctx.fillRect(12, 36, 48, 14); ctx.fillRect(22, 30, 26, 8);
+    ctx.fillRect(138, 40, 62, 12); ctx.fillRect(236, 33, 74, 18); ctx.fillRect(256, 26, 36, 8);
+    // Dry earth base + horizon band
+    ctx.fillStyle = "#A16207"; ctx.fillRect(0, 54, W, 66);
+    ctx.fillStyle = "#92400E"; ctx.fillRect(0, 54, W, 3);
+    // Natural irregular jagged ground cracks (no grid repetition)
+    ctx.fillStyle = "#713F12";
+    const cracks = [
+      [18,64,8,1],[26,65,1,5],[27,70,9,1],[36,71,1,4],
+      [96,78,12,1],[104,79,1,7],[105,86,8,1],[98,84,6,1],
+      [152,63,11,1],[162,64,1,6],[163,70,13,1],[172,71,1,5],
+      [122,98,15,1],[134,99,1,6],[135,105,10,1],
+      [212,72,9,1],[220,73,1,8],[214,81,12,1],
+      [276,62,11,1],[284,63,1,6],[285,69,8,1]
+    ];
+    cracks.forEach(([x,y,w,h]) => ctx.fillRect(x,y,w,h));
+    // Scattered desert pebbles & boulders
+    ctx.fillStyle = "#78350F";
+    [[42,92,6,3],[146,85,8,4],[202,94,5,3],[248,66,7,3]].forEach(([x,y,w,h]) => ctx.fillRect(x,y,w,h));
+    ctx.fillStyle = "#CA8A04";
+    [[43,92,4,1],[147,85,5,1],[249,66,4,1]].forEach(([x,y,w,h]) => ctx.fillRect(x,y,w,h));
+    // Varied dead desert shrubs
+    ctx.fillStyle = "#451A03";
+    [[84,66],[186,82],[232,61]].forEach(([bx,by]) => {
+      ctx.fillRect(bx, by, 2, 7);
+      ctx.fillRect(bx - 3, by + 1, 3, 2);
+      ctx.fillRect(bx + 2, by - 1, 3, 2);
+    });
+  } else if (stageIdx === 1) {
+    // Stage 1: Stormy Coastline (layered storm clouds, forked lightning, choppy waves)
+    const sky = ["#020617", "#0F172A", "#1E293B", "#334155"];
+    sky.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(0, i * 13, W, 13); });
+    // Storm cloud banks
+    ctx.fillStyle = "#0F172A";
+    ctx.fillRect(8, 5, 92, 14); ctx.fillRect(24, 2, 58, 6);
+    ctx.fillRect(148, 3, 132, 15); ctx.fillRect(172, 0, 80, 6);
+    // Forked pixel lightning
+    ctx.fillStyle = "#FEF08A";
+    ctx.fillRect(212, 15, 3, 9); ctx.fillRect(209, 24, 4, 8); ctx.fillRect(212, 32, 2, 10);
+    ctx.fillRect(213, 27, 5, 2); ctx.fillRect(217, 29, 2, 6);
+    // Choppy ocean
+    ctx.fillStyle = "#0369A1"; ctx.fillRect(0, 50, W, 30);
+    ctx.fillStyle = "#0284C7"; ctx.fillRect(0, 58, W, 12);
+    ctx.fillStyle = "#7DD3FC";
+    [[14,54,12],[48,59,9],[88,53,14],[136,62,11],[184,55,15],[242,60,12],[288,54,10]].forEach(([wx,wy,ww]) => {
+      ctx.fillRect(wx, wy, ww, 2);
+    });
+    // Flooded rocky shore
+    ctx.fillStyle = "#1E293B"; ctx.fillRect(0, 78, W, 42);
+    ctx.fillStyle = "#0E7490"; ctx.fillRect(0, 78, W, 4);
+    ctx.fillStyle = "#334155";
+    [[35,90,14,4],[140,86,18,5],[220,96,12,4]].forEach(([x,y,w,h]) => ctx.fillRect(x,y,w,h));
+    // Diagonal rain streaks
+    ctx.fillStyle = "#93C5FD";
+    for (let rx = 10; rx < W; rx += 26) {
+      for (let ry = 18; ry < 100; ry += 25) {
+        ctx.fillRect(rx + (ry % 7), ry, 1, 5);
+      }
+    }
+  } else {
+    // Stage 2: Volcanic Heat Hills (jagged ridges, lava veins, rising smoke & embers)
+    const sky = ["#1F0505", "#450A0A", "#7F1D1D", "#991B1B"];
+    sky.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(0, i * 13, W, 13); });
+    // Jagged volcanic peaks
+    ctx.fillStyle = "#18181B";
+    for (let h = 0; h < 22; h++) {
+      ctx.fillRect(156 - h, 52 - (22 - h), h * 2 + 12, 1);
+      ctx.fillRect(268 - h, 54 - (18 - h), h * 2 + 8, 1);
+    }
+    // Rising carbon smoke & glowing embers
+    ctx.fillStyle = "#3F3F46";
+    ctx.fillRect(155, 16, 16, 8); ctx.fillRect(149, 8, 22, 8);
+    ctx.fillStyle = "#FACC15";
+    [[96,24],[136,30],[186,19],[226,28],[285,34],[118,44]].forEach(([ex,ey]) => ctx.fillRect(ex, ey, 2, 2));
+    // Obsidian terrain & branching lava veins
+    ctx.fillStyle = "#18181B"; ctx.fillRect(0, 52, W, 68);
+    ctx.fillStyle = "#EA580C";
+    ctx.fillRect(0, 76, 118, 3); ctx.fillRect(118, 79, 46, 3); ctx.fillRect(164, 82, 72, 2);
+    ctx.fillRect(88, 94, 40, 2);
+    ctx.fillStyle = "#FACC15";
+    ctx.fillRect(22, 77, 42, 1); ctx.fillRect(126, 80, 28, 1); ctx.fillRect(182, 82, 20, 1);
+  }
+}
+
+// ==================== 2. 8-BIT CHIPTUNE SFX ====================
+let audioCtx = null;
+function playChip(notes, wave = "square") {
+  if (!game.soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let t = audioCtx.currentTime;
+    notes.forEach(([freq, dur, vol = 0.06]) => {
+      if (freq > 0) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      }
+      t += dur;
+    });
+  } catch (e) {}
+}
+
+function toggleSound() {
+  game.soundOn = !game.soundOn;
+  const label = game.soundOn ? "🔊 8-bit 音效：開" : "🔇 8-bit 音效：關";
+  document.getElementById("soundBtnSetup").textContent = label;
+  document.getElementById("soundBtnBattle").textContent = game.soundOn ? "🔊 音效：開" : "🔇 靜音";
+}
+
+// ==================== 3. GAME DATA (3 STAGES, 8 SKILLS, 4 COMBOS, 9 QUIZ) ====================
+const LEVELS = [
+  { lv: 1, expNeed: 0,   maxHp: 100, mult: 1.00, title: "減碳見習勇者" },
+  { lv: 2, expNeed: 100, maxHp: 135, mult: 1.15, title: "校園節能劍士" },
+  { lv: 3, expNeed: 260, maxHp: 175, mult: 1.30, title: "綠色生活大魔導" },
+  { lv: 4, expNeed: 480, maxHp: 220, mult: 1.50, title: "龍埔氣候傳說勇者" }
+];
+
+const STAGES = [
+  {
+    idx: 0,
+    biome: "🏜️ 戰鬥現場：旱地平原",
+    name: "📺 空轉待機怪・吃電史萊姆王",
+    maxHp: 220,
+    weaknesses: ["school", "food"],
+    weakLabels: ["🏫 校園節能", "🍽️ 飲食減廢"],
+    startTemp: 2.1,
+    hasShield: false,
+    clearExp: 100,
+    moves: [
+      { name: "待機微漏電",   tier: "【輕招】",     dmg: 15, tempUp: 0.05, debuff: null,    turns: 0, fx: "#38BDF8" },
+      { name: "廚餘沼氣噴發", tier: "【強招】",     dmg: 22, tempUp: 0.10, debuff: "smog",  turns: 2, fx: "#A855F7" },
+      { name: "空轉大屏過載", tier: "【必殺碳排】", dmg: 28, tempUp: 0.15, debuff: "shock", turns: 1, fx: "#FACC15" }
+    ]
+  },
+  {
+    idx: 1,
+    biome: "🌊 戰鬥現場：暴風海岸",
+    name: "❄️ 吃電冰火龍・耗電巨獸",
+    maxHp: 400,
+    weaknesses: ["home", "transport"],
+    weakLabels: ["🏠 居家節能", "🚗 交通移動"],
+    startTemp: 2.7,
+    hasShield: true,
+    clearExp: 160,
+    moves: [
+      { name: "網購紙箱風暴",   tier: "【輕招】",     dmg: 22, tempUp: 0.08, debuff: null,    turns: 0, fx: "#94A3B8" },
+      { name: "5級老舊冷氣漏電", tier: "【強招】",     dmg: 30, tempUp: 0.14, debuff: "shock", turns: 2, fx: "#FACC15" },
+      { name: "暴風海嘯碳排波", tier: "【必殺碳排】", dmg: 36, tempUp: 0.20, debuff: "heat",  turns: 2, fx: "#F97316" }
+    ]
+  },
+  {
+    idx: 2,
+    biome: "🌋 戰鬥現場：火焰山丘",
+    name: "🌋 +4.0°C 灼熱碳排大魔王",
+    maxHp: 580,
+    weaknesses: ["food", "school"],
+    weakLabels: ["🔄 每回合輪換弱點"],
+    startTemp: 3.6,
+    hasShield: true,
+    clearExp: 220,
+    moves: [
+      { name: "火山黑煙彈",       tier: "【輕招】",     dmg: 22, tempUp: 0.10, debuff: "smog", turns: 2, fx: "#A855F7" },
+      { name: "極端乾旱熱浪吐息", tier: "【強招】",     dmg: 28, tempUp: 0.18, debuff: "heat", turns: 2, fx: "#F97316" },
+      { name: "+4.0°C 碳排煉獄",  tier: "【必殺碳排】", dmg: 34, tempUp: 0.25, debuff: "both", turns: 2, fx: "#EF4444" }
+    ]
+  }
+];
+
+const SKILLS = [
+  { id: "act_lunch",  cat: "food",      catTag: "🍽️ 飲食", minLv: 1, baseDmg: 34, title: "午餐光盤不剩食", desc: "吃多少打多少，消滅廚餘排碳", pledge: "每天營養午餐吃多少打多少不留廚餘，不浪費食材" },
+  { id: "act_veg",    cat: "food",      catTag: "🍽️ 飲食", minLv: 1, baseDmg: 36, title: "在地蔬食無肉餐", desc: "減少紅肉高排碳與冷鏈運輸", pledge: "每週至少 1 天選擇在地蔬食或少紅肉餐點" },
+  { id: "act_board",  cat: "school",    catTag: "🏫 校園", minLv: 1, baseDmg: 36, title: "下課關教室大屏", desc: "電子白板休眠＋載具充飽即拔", pledge: "下課主動將教室電子白板休眠，並管理平板充電" },
+  { id: "act_empty",  cat: "school",    catTag: "🏫 校園", minLv: 1, baseDmg: 38, title: "空教室斷電走樓梯", desc: "去科任課前關燈關冷氣電扇", pledge: "去科任課離開教室前確實關燈關冷氣，在校走樓梯" },
+  { id: "act_ac26",   cat: "home",      catTag: "🏠 居家", minLv: 2, baseDmg: 40, title: "冷氣 26°C 配風扇", desc: "調高 1°C 省電 6%＋定時除濕", pledge: "家中冷氣維持 26°C 以上配電風扇，電器設定定時" },
+  { id: "act_label1", cat: "home",      catTag: "🏠 居家", minLv: 2, baseDmg: 42, title: "1 級節能標章結界", desc: "省電 30%＋拔除待機插頭", pledge: "家中優先使用 1 級節能標章家電，隨手拔待機插頭" },
+  { id: "act_walk",   cat: "transport", catTag: "🚗 交通", minLv: 3, baseDmg: 46, title: "步行／腳踏車上學", desc: "零尾氣綠色移動，直擊交通排碳", pledge: "住家離校近時，每週至少 3 天步行或騎腳踏車上學" },
+  { id: "act_bottle", cat: "life",      catTag: "👕 生活", minLv: 3, baseDmg: 44, title: "自備水壺環保餐具", desc: "拒絕一次性飲料杯與免洗餐具", pledge: "外出與在校自備水壺與環保餐具，紙張雙面使用" }
+];
+
+const COMBOS = [
+  { prev: "act_lunch",  next: "act_veg",    name: "零廚餘綠餐連擊", mult: 1.35, heal: 15, freeze: false, tempDrop: 0.2, extraExp: 25, desc: "傷害 ×1.35 ＋ 回復勇者 +15 HP" },
+  { prev: "act_ac26",   next: "act_label1", name: "雙重省電冰霜陣", mult: 1.40, heal: 0,  freeze: true,  tempDrop: 0.4, extraExp: 25, desc: "傷害 ×1.40 ＋ 凍結魔王 1 回合 ＋ 降溫 0.4°C" },
+  { prev: "act_board",  next: "act_empty",  name: "龍埔零待機結界", mult: 1.50, heal: 0,  freeze: false, tempDrop: 0.25, extraExp: 25, desc: "超級會心一擊 傷害 ×1.50！" },
+  { prev: "act_walk",   next: "act_bottle", name: "輕裝零碳疾風斬", mult: 1.45, heal: 10, freeze: false, tempDrop: 0.25, extraExp: 40, desc: "疾風連擊 ×1.45 ＋ 額外 +40 EXP" }
+];
+
+const ITEMS_DEF = [
+  { id: "bottle", name: "💧 環保水壺", desc: "回復 +50 HP ＋ 解除所有異常狀態（消暑解霧霾）" },
+  { id: "tree",   name: "🌳 校園綠樹護盾", desc: "回復 +30 HP＋減傷 50%＋降溫 0.2°C＋淨化霧霾虛弱" },
+  { id: "label",  name: "🏷️ 1 級節能護符", desc: "擊碎「5 級耗電護盾」＋下招 ×1.3＋解除耗電麻痺" }
+];
+
+const QUIZ_POOLS = [
+  [
+    {
+      q: "同學說：「今天寒流來好冷喔，可見根本沒有全球暖化！」這句話錯在哪裡？",
+      opts: ["A. 把短期的「天氣」誤認成長期的「氣候」趨勢", "B. 台灣冬天本來就不會受氣候影響", "C. 只有夏天才會有氣候變遷"],
+      ans: 0,
+      exp: "單一天的冷暖是「天氣」；全球暖化看的是幾十年來的長期「氣候」平均趨勢！"
+    },
+    {
+      q: "在學校教室裡，下面哪一個行為最容易產生看不見的「隱形碳排」？",
+      opts: ["A. 用雙面影印紙計算數學", "B. 去上科任課時，教室沒人卻讓冷氣與電子白板繼續開著", "C. 下課走樓梯去操場打球"],
+      ans: 1,
+      exp: "空教室冷氣、電燈與大屏待機空轉，會白白浪費大量電力與燃煤碳排！"
+    },
+    {
+      q: "關於台灣環保署「碳足跡標章」上的數字（例如 0.3 kg vs 1.5 kg CO₂e），哪個正確？",
+      opts: ["A. 數字越大代表越環保", "B. 數字越小代表製造與使用過程排碳越少、越低碳", "C. 只看包裝有沒有綠色葉子就好"],
+      ans: 1,
+      exp: "碳足跡標章標示產品生命週期的排碳量，數字越小越減碳！"
+    }
+  ],
+  [
+    {
+      q: "買家裡的新冷氣或除濕機時，選哪一種標示最省電減碳？",
+      opts: ["A. 能源效率第 5 級", "B. 能源效率第 3 級", "C. 能源效率第 1 級＋節能標章"],
+      ans: 2,
+      exp: "台灣能源效率分級中「1 級」最省電，搭配節能標章可比一般家電省約 30% 電力！"
+    },
+    {
+      q: "為什麼我們討論極端氣候時，常提到「氣候正義」？",
+      opts: ["A. 因為排碳最多的國家受災最輕，排碳少的發展中國家卻承受嚴重洪水與乾旱", "B. 只有大國才需要減碳", "C. 氣候變遷只影響動物不影響人類"],
+      ans: 0,
+      exp: "氣候正義提醒我們：高排碳國家應承擔責任並協助受災嚴重的脆弱地區。"
+    },
+    {
+      q: "面對海平面上升或極端暴雨，下面哪一種屬於「調適智慧（Adaptation）」？",
+      opts: ["A. 孟加拉居民在淹水期建造「水上漂浮學校與漂浮菜園」", "B. 不出門就不會遇到極端氣候", "C. 把空調開到 18°C 消暑"],
+      ans: 0,
+      exp: "水上漂浮學校讓孩子在洪水季仍能上學，是經典的在地氣候調適智慧！"
+    }
+  ],
+  [
+    {
+      q: "《巴黎協定》科學家呼籲全球本世紀末升溫盡量守在哪一條防線內？",
+      opts: ["A. +0.2°C", "B. +1.5°C", "C. +5.0°C"],
+      ans: 1,
+      exp: "守住 +1.5°C 防線能大幅降低珊瑚礁白化、海平面上升與極端熱浪危機！"
+    },
+    {
+      q: "如果龍埔六年級 250 位同學每人每天只少排 0.4 kg CO₂e，一週（7 天）總共可減少多少？",
+      opts: ["A. 只有 2.8 kg", "B. 高達 700 kg（相當於約 58 棵大樹一年的吸碳量！）", "C. 大約 10 kg"],
+      ans: 1,
+      exp: "0.4 × 250 × 7 = 700 kg！小改變乘上全體師生的力量非常驚人！"
+    },
+    {
+      q: "如果一位同學生活習慣已經非常低碳，他還可以做什麼來擴大減碳？",
+      opts: ["A. 什麼都不用做，已經完美了", "B. 轉職「氣候領航員」，穩定維持並帶動家人與同學一起減碳", "C. 多買幾件快時尚衣服慶祝"],
+      ans: 1,
+      exp: "自己做到的減碳是「減法」，帶動身邊的人一起行動才是「乘法」影響力！"
+    }
+  ]
+];
+
+// ==================== 4. GAME STATE ====================
+const game = {
+  soundOn: true,
+  stuClass: "608",
+  stuSeat: 1,
+  stuName: "龍埔勇者",
+  heroId: "boy",
+  stageIdx: 0,
+  lv: 1,
+  exp: 0,
+  heroHp: 100,
+  heroMaxHp: 100,
+  atkMult: 1.0,
+  bossHp: 180,
+  bossMaxHp: 180,
+  bossShield: false,
+  bossFrozen: false,
+  heroHalfDmg: false,
+  nextBoost: false,
+  debuffs: { heat: 0, smog: 0, shock: 0 },
+  pendingQuizCounter: 0,
+  earthTemp: 2.1,
+  turn: 1,
+  quizDoneThisStage: false,
+  busy: false,
+  lastSkillId: null,
+  savedKg: 0,
+  comboCount: 0,
+  quizCorrectCount: 0,
+  skillUses: {},
+  items: { bottle: 3, tree: 2, label: 2 },
+  modalAction: null
+};
+
+// ==================== 5. INITIALIZATION ====================
+function initSetup() {
+  const host = document.getElementById("heroChoices");
+  host.innerHTML = "";
+  HERO_DEFS.forEach(h => {
+    const card = document.createElement("div");
+    card.className = "hero-card" + (game.heroId === h.id ? " selected" : "");
+    card.onclick = () => {
+      game.heroId = h.id;
+      playChip([[523, 0.06], [659, 0.08]]);
+      initSetup();
+    };
+    card.innerHTML = `
+      <span class="hero-cursor">▶</span>
+      <div class="hero-sprite-wrap"><canvas class="pixel" width="64" height="64"></canvas></div>
+      <strong>${h.name}</strong>
+      <small>${h.role}</small>
+    `;
+    host.appendChild(card);
+    renderPixelSprite(card.querySelector("canvas"), h, 4);
+  });
+
+  BOSS_SPRITES.forEach((b, idx) => {
+    renderPixelSprite(document.getElementById("prevBoss" + idx), b, 2);
+  });
+}
+
+function startAdventure() {
+  game.stuClass = document.getElementById("stuClass").value;
+  game.stuSeat = parseInt(document.getElementById("stuSeat").value, 10) || 1;
+  const rawName = document.getElementById("stuName").value.trim();
+  game.stuName = rawName || "龍埔勇者";
+
+  game.stageIdx = 0;
+  game.lv = 1;
+  game.exp = 0;
+  game.heroMaxHp = LEVELS[0].maxHp;
+  game.heroHp = LEVELS[0].maxHp;
+  game.atkMult = LEVELS[0].mult;
+  game.savedKg = 0;
+  game.comboCount = 0;
+  game.quizCorrectCount = 0;
+  game.skillUses = {};
+  game.items = { bottle: 3, tree: 2, label: 2 };
+
+  playChip([[523, 0.08], [659, 0.08], [784, 0.14]]);
+  switchScreen("battleScreen");
+  loadStage(0);
+}
+
+function switchScreen(id) {
+  ["setupScreen", "battleScreen", "victoryScreen"].forEach(s => {
+    document.getElementById(s).classList.toggle("active", s === id);
+  });
+}
+
+function loadStage(idx) {
+  game.stageIdx = idx;
+  const st = STAGES[idx];
+  game.bossMaxHp = st.maxHp;
+  game.bossHp = st.maxHp;
+  game.bossShield = st.hasShield;
+  game.bossFrozen = false;
+  game.heroHalfDmg = false;
+  game.nextBoost = false;
+  game.debuffs = { heat: 0, smog: 0, shock: 0 };
+  game.pendingQuizCounter = 0;
+  game.earthTemp = st.startTemp;
+  game.turn = 1;
+  game.quizDoneThisStage = false;
+  game.lastSkillId = null;
+  game.busy = false;
+
+  const heroDef = HERO_DEFS.find(h => h.id === game.heroId);
+  renderBiomeBackdrop(idx);
+  renderPixelSprite(document.getElementById("hudHeroMini"), heroDef, 2);
+  renderPixelSprite(document.getElementById("battleHeroCanvas"), heroDef, 6);
+  renderPixelSprite(document.getElementById("bossCanvas"), BOSS_SPRITES[idx], 7);
+
+  setDialog(`▶ 抵達${st.biome.replace("戰鬥現場：", "")}！遭遇「${st.name}」！${st.hasShield ? "（注意：魔王有 5 級高耗電護盾！）" : "請選擇減碳技能迎戰！"}`);
+  switchCmdTab("skills");
+  renderBattleUI();
+}
+
+// ==================== 6. UI RENDERING ====================
+function getStageWeaknesses() {
+  const st = STAGES[game.stageIdx];
+  if (game.stageIdx !== 2) return { cats: st.weaknesses, labels: st.weakLabels };
+  const phase = (game.turn - 1) % 3;
+  if (phase === 0) return { cats: ["food", "school"], labels: ["🍽️ 飲食", "🏫 校園"] };
+  if (phase === 1) return { cats: ["home"], labels: ["🏠 居家節能"] };
+  return { cats: ["transport", "life"], labels: ["🚗 交通", "👕 生活"] };
+}
+
+function renderBattleUI() {
+  const st = STAGES[game.stageIdx];
+  const wk = getStageWeaknesses();
+  const lvObj = LEVELS[game.lv - 1];
+  const nextLvObj = LEVELS[Math.min(LEVELS.length - 1, game.lv)];
+
+  document.getElementById("hudStage").textContent = `第 ${game.stageIdx + 1} / 3 關`;
+  document.getElementById("hudPlayer").textContent = `${game.stuClass}班 ${game.stuSeat}號 ${game.stuName}`;
+  document.getElementById("hudLevelTitle").textContent = `LV.${game.lv} ${lvObj.title}`;
+
+  if (game.lv >= LEVELS.length) {
+    document.getElementById("hudExpFill").style.width = "100%";
+    document.getElementById("hudExpText").textContent = `MAX (${game.exp})`;
+  } else {
+    const prevExp = lvObj.expNeed;
+    const span = nextLvObj.expNeed - prevExp;
+    const pct = Math.min(100, Math.max(0, ((game.exp - prevExp) / span) * 100));
+    document.getElementById("hudExpFill").style.width = pct + "%";
+    document.getElementById("hudExpText").textContent = `${game.exp} / ${nextLvObj.expNeed}`;
+  }
+
+  document.getElementById("hudSavedKg").textContent = game.savedKg.toFixed(2);
+  document.getElementById("hudBalloons").textContent = Math.round(game.savedKg * 50);
+
+  // Boss info
+  document.getElementById("biomeBadge").textContent = st.biome;
+  document.getElementById("bossName").textContent = st.name;
+  document.getElementById("bossWeakRow").innerHTML = wk.labels.map(w => `<span class="weak-badge">弱點：${w}</span>`).join("");
+
+  const statusHtml = [];
+  if (game.bossShield) statusHtml.push(`<span class="status-badge">🛡️ 5級耗電護盾（減傷40%）</span>`);
+  if (game.bossFrozen) statusHtml.push(`<span class="status-badge frozen">❄️ 凍結中（下回合停止攻擊）</span>`);
+  if (game.stageIdx === 2 && game.bossHp <= game.bossMaxHp * 0.35) {
+    statusHtml.push(`<span class="status-badge">🔥 狂暴模式！250人合體技解鎖</span>`);
+  }
+  document.getElementById("bossStatusRow").innerHTML = statusHtml.join("");
+
+  document.getElementById("bossSpriteHolder").classList.toggle("frozen", game.bossFrozen);
+  document.getElementById("bossHpText").textContent = `${game.bossHp} / ${game.bossMaxHp}`;
+  document.getElementById("bossHpFill").style.width = `${(game.bossHp / game.bossMaxHp) * 100}%`;
+  const remKg = +(game.bossHp / 100).toFixed(2);
+  document.getElementById("bossCarbonEq").textContent = remKg.toFixed(2);
+  document.getElementById("bossBallEq").textContent = Math.round(remKg * 50);
+
+  // Hero & Earth
+  document.getElementById("heroCardName").textContent = `${game.stuName}（LV.${game.lv}）`;
+  document.getElementById("heroHpText").textContent = `${game.heroHp} / ${game.heroMaxHp}`;
+  document.getElementById("heroHpFill").style.width = `${(game.heroHp / game.heroMaxHp) * 100}%`;
+  document.getElementById("heroAtkMult").textContent = `${game.atkMult.toFixed(2)}×`;
+  document.getElementById("hudComboCount").textContent = game.comboCount;
+
+  const buffs = [];
+  if (game.heroHalfDmg) buffs.push(`<span class="status-badge frozen">🌳 綠樹減傷50%</span>`);
+  if (game.nextBoost) buffs.push(`<span class="status-badge" style="background:#92400E;border-color:#FDE047;">🏷️ 節能護符×1.3</span>`);
+  if (game.debuffs.heat > 0) buffs.push(`<span class="status-badge debuff">🥵 熱浪中暑(${game.debuffs.heat}) 攻-25%</span>`);
+  if (game.debuffs.smog > 0) buffs.push(`<span class="status-badge debuff">🌫️ 霧霾虛弱(${game.debuffs.smog}) 持續扣血</span>`);
+  if (game.debuffs.shock > 0) buffs.push(`<span class="status-badge debuff">⚡ 耗電麻痺(${game.debuffs.shock}) 攻-20%</span>`);
+  document.getElementById("heroBuffRow").innerHTML = buffs.join("");
+
+  const tempEl = document.getElementById("earthTempText");
+  tempEl.textContent = `+${game.earthTemp.toFixed(1)}°C`;
+  tempEl.style.color = game.earthTemp <= 1.55 ? "#4ADE80" : (game.earthTemp <= 2.3 ? "#FBBF24" : "#EF4444");
+  const dotPct = Math.min(97, Math.max(4, ((game.earthTemp - 1.0) / 3.0) * 100));
+  document.getElementById("earthTempDot").style.left = dotPct + "%";
+
+  document.getElementById("turnIndicator").textContent = `第 ${game.turn} 回合・輪到勇者出招！`;
+
+  // Combo Hint Pill
+  const readyCombo = COMBOS.find(c => c.prev === game.lastSkillId);
+  const pill = document.getElementById("comboHintPill");
+  if (readyCombo) {
+    const nextSkill = SKILLS.find(s => s.id === readyCombo.next);
+    if (game.lv >= nextSkill.minLv) {
+      pill.className = "combo-hint-pill ready";
+      pill.textContent = `🔥 可接續 Combo：「${nextSkill.title}」➔ ${readyCombo.name}！`;
+    } else {
+      pill.className = "combo-hint-pill";
+      pill.textContent = `下一招 Combo：LV.${nextSkill.minLv} 解鎖`;
+    }
+  } else {
+    pill.className = "combo-hint-pill";
+    pill.textContent = "提示：查看「📖 Combo 秘笈」搭配連擊！";
+  }
+
+  renderSkillsTab();
+  renderItemsTab();
+  renderGuideTab();
+}
+
+function switchCmdTab(tab) {
+  document.getElementById("tabSkills").classList.toggle("active", tab === "skills");
+  document.getElementById("tabItems").classList.toggle("active", tab === "items");
+  document.getElementById("tabGuide").classList.toggle("active", tab === "guide");
+  document.getElementById("cmdSkills").style.display = tab === "skills" ? "grid" : "none";
+  document.getElementById("cmdItems").style.display = tab === "items" ? "grid" : "none";
+  document.getElementById("cmdGuide").style.display = tab === "guide" ? "grid" : "none";
+}
+
+function renderSkillsTab() {
+  const host = document.getElementById("cmdSkills");
+  const wk = getStageWeaknesses();
+  host.innerHTML = "";
+
+  // Stage 3 Boss <= 35% HP unlocks 250-student finisher
+  if (game.stageIdx === 2 && game.bossHp <= game.bossMaxHp * 0.35) {
+    const uBtn = document.createElement("button");
+    uBtn.className = "skill-btn ultimate";
+    uBtn.disabled = game.busy;
+    uBtn.innerHTML = `
+      <div>
+        <div class="skill-title" style="font-size:15px;color:#FEF08A;">🤝 終結合體技：召喚龍埔 250 位勇者！（7 天乘數大封印）</div>
+        <div style="font-size:11.5px;color:#FEF3C7;">凝聚全六年級 250 人的微氣候行動，瞬間降溫並給予魔王毀滅打擊！</div>
+      </div>
+      <div style="font-size:14px;font-weight:900;background:#081126;padding:5px 10px;border-radius:5px;border:2px solid #FDE047;color:#FDE047;">必殺發動 ➔</div>
+    `;
+    uBtn.onclick = () => executeUltimate();
+    host.appendChild(uBtn);
+  }
+
+  SKILLS.forEach(sk => {
+    const unlocked = game.lv >= sk.minLv;
+    const isWeak = wk.cats.includes(sk.cat);
+    const comboMatch = COMBOS.find(c => c.prev === game.lastSkillId && c.next === sk.id);
+    const btn = document.createElement("button");
+    btn.className = "skill-btn" + (unlocked && comboMatch ? " combo-ready" : (unlocked && isWeak ? " weak-hit" : ""));
+    btn.disabled = game.busy || !unlocked;
+
+    let badge = "";
+    if (unlocked && comboMatch) badge = `<span class="badge-float badge-combo">🔥 COMBO!</span>`;
+    else if (unlocked && isWeak) badge = `<span class="badge-float badge-weak">★ 弱點×1.25</span>`;
+
+    btn.innerHTML = `
+      ${badge}
+      <div class="skill-icon-box"><canvas class="pixel" width="24" height="24"></canvas></div>
+      <div class="skill-info">
+        <div class="skill-title">${sk.title}</div>
+        <div style="font-size:10.5px;color:#94A3B8;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${unlocked ? sk.desc : `🔒 LV.${sk.minLv} 解鎖`}</div>
+        <div class="skill-meta">
+          <span>${sk.catTag}</span>
+          <span>${unlocked ? `威力 ${Math.round(sk.baseDmg * game.atkMult)}` : `LV.${sk.minLv}`}</span>
+        </div>
+      </div>
+    `;
+    btn.onclick = () => executeSkill(sk);
+    host.appendChild(btn);
+    renderPixelSprite(btn.querySelector("canvas"), SKILL_SPRITES[sk.id], 2);
+  });
+}
+
+function renderItemsTab() {
+  const host = document.getElementById("cmdItems");
+  host.innerHTML = "";
+  ITEMS_DEF.forEach(it => {
+    const qty = game.items[it.id] || 0;
+    const btn = document.createElement("button");
+    btn.className = "item-btn";
+    btn.disabled = game.busy || qty <= 0;
+    btn.innerHTML = `
+      <canvas class="pixel" width="36" height="36"></canvas>
+      <div style="flex:1;">
+        <div style="font-size:13.5px;font-weight:900;">${it.name} <span style="color:#FBBF24;">×${qty}</span></div>
+        <div style="font-size:11.5px;color:#CBD5E1;margin-top:2px;">${it.desc}</div>
+      </div>
+    `;
+    btn.onclick = () => useItem(it.id);
+    host.appendChild(btn);
+    renderPixelSprite(btn.querySelector("canvas"), ITEM_SPRITES[it.id], 3);
+  });
+}
+
+function renderGuideTab() {
+  const host = document.getElementById("cmdGuide");
+  host.innerHTML = COMBOS.map(c => {
+    const s1 = SKILLS.find(s => s.id === c.prev);
+    const s2 = SKILLS.find(s => s.id === c.next);
+    return `
+      <div class="combo-guide-card">
+        <div style="font-weight:900;color:#FBBF24;">🔥 ${c.name}</div>
+        <div style="margin:3px 0;color:#E2E8F0;font-weight:800;">${s1.title} ➔ ${s2.title}</div>
+        <div style="color:#86EFAC;font-size:11.5px;">${c.desc}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+// ==================== 7. BATTLE LOGIC ====================
+function setDialog(msg) {
+  document.getElementById("dialogMsg").textContent = msg;
+}
+
+function showDmgPop(text, color = "#FDE047") {
+  const el = document.getElementById("dmgPop");
+  el.textContent = text;
+  el.style.color = color;
+  el.classList.remove("show");
+  void el.offsetWidth;
+  el.classList.add("show");
+}
+
+function showHeroPop(text, color = "#EF4444") {
+  const el = document.getElementById("heroDmgPop");
+  el.textContent = text;
+  el.style.color = color;
+  el.classList.remove("show");
+  void el.offsetWidth;
+  el.classList.add("show");
+}
+
+function triggerAttackFx(direction, color = "#4ADE80") {
+  const fx = document.getElementById("attackFx");
+  if (!fx) return;
+  fx.style.color = color;
+  fx.style.background = color;
+  fx.className = "attack-fx";
+  void fx.offsetWidth;
+  fx.classList.add(direction === "to-boss" ? "to-boss" : "to-hero");
+}
+
+function hitBossAnimation() {
+  const holder = document.getElementById("bossSpriteHolder");
+  holder.classList.remove("hit");
+  void holder.offsetWidth;
+  holder.classList.add("hit");
+  setTimeout(() => holder.classList.remove("hit"), 340);
+}
+
+function executeSkill(sk) {
+  if (game.busy) return;
+  game.busy = true;
+  game.skillUses[sk.id] = (game.skillUses[sk.id] || 0) + 1;
+
+  const st = STAGES[game.stageIdx];
+  const wk = getStageWeaknesses();
+  let dmg = sk.baseDmg * game.atkMult;
+  let logs = [];
+  let bonusExp = 0;
+
+  // Debuff penalties on Hero attack
+  if (game.debuffs.heat > 0) {
+    dmg *= 0.75;
+    game.debuffs.heat -= 1;
+    logs.push("🥵中暑(-25%)");
+  }
+  if (game.debuffs.shock > 0) {
+    dmg *= 0.80;
+    game.debuffs.shock -= 1;
+    logs.push("⚡麻痺(-20%)");
+  }
+
+  // Weakness check
+  const isWeak = wk.cats.includes(sk.cat);
+  if (isWeak) {
+    dmg *= 1.25;
+    bonusExp += 10;
+    logs.push("屬性相剋！");
+  }
+
+  // Item boost check
+  if (game.nextBoost) {
+    dmg *= 1.30;
+    game.nextBoost = false;
+    logs.push("節能護符×1.3！");
+  }
+
+  // Combo check
+  const combo = COMBOS.find(c => c.prev === game.lastSkillId && c.next === sk.id);
+  if (combo) {
+    dmg *= combo.mult;
+    game.comboCount += 1;
+    bonusExp += combo.extraExp;
+    if (combo.heal > 0) game.heroHp = Math.min(game.heroMaxHp, game.heroHp + combo.heal);
+    if (combo.freeze) game.bossFrozen = true;
+    game.earthTemp = Math.max(1.1, +(game.earthTemp - combo.tempDrop).toFixed(2));
+    logs.unshift(`🔥 COMBO「${combo.name}」！`);
+    playChip([[523, 0.07], [659, 0.07], [784, 0.07], [1046, 0.16]]);
+  } else {
+    playChip(isWeak ? [[440, 0.06], [660, 0.12]] : [[330, 0.07], [440, 0.09]]);
+  }
+
+  // Boss shield check
+  if (game.bossShield) {
+    dmg *= 0.6;
+    logs.push("（被 5 級耗電護盾減傷，可用護符破盾）");
+  }
+
+  const finalDmg = Math.max(12, Math.round(dmg));
+  game.bossHp = Math.max(0, game.bossHp - finalDmg);
+  const kgNow = +(finalDmg / 100).toFixed(2);
+  game.savedKg = +(game.savedKg + kgNow).toFixed(2);
+  game.earthTemp = Math.max(1.1, +(game.earthTemp - (combo ? 0.12 : 0.14)).toFixed(2));
+  game.lastSkillId = sk.id;
+
+  if (bonusExp > 0) gainExp(bonusExp);
+
+  triggerAttackFx("to-boss", combo ? "#FBBF24" : (isWeak ? "#4ADE80" : "#38BDF8"));
+  hitBossAnimation();
+  showDmgPop(`-${finalDmg} HP!`, combo ? "#FBBF24" : (isWeak ? "#4ADE80" : "#FFFFFF"));
+  setDialog(`⚔️ 施放「${sk.title}」！${logs.join(" ")} 造成 ${finalDmg} 傷害（少排 ${kgNow.toFixed(2)} kg CO₂e ≈ ${Math.round(kgNow * 50)} 顆氣球）！`);
+  renderBattleUI();
+
+  if (game.bossHp <= 0) {
+    setTimeout(() => handleStageVictory(), 800);
+    return;
+  }
+  setTimeout(() => proceedBossPhase(), 950);
+}
+
+function executeUltimate() {
+  if (game.busy) return;
+  game.busy = true;
+  game.bossShield = false;
+  const finalDmg = game.bossHp;
+  const kgNow = +(finalDmg / 100).toFixed(2);
+  game.savedKg = +(game.savedKg + kgNow).toFixed(2);
+  game.bossHp = 0;
+  game.earthTemp = 1.4;
+  playChip([[523, 0.08], [659, 0.08], [784, 0.08], [1046, 0.12], [1318, 0.2]]);
+  triggerAttackFx("to-boss", "#FDE047");
+  hitBossAnimation();
+  showDmgPop(`250人合體 -${finalDmg}!`, "#FDE047");
+  setDialog(`🤝 龍埔六年級 250 位勇者同時發動減碳合體技！瞬間擊碎魔王並讓地球降溫至 +1.4°C！`);
+  renderBattleUI();
+  setTimeout(() => handleStageVictory(), 950);
+}
+
+function useItem(itemId) {
+  if (game.busy || (game.items[itemId] || 0) <= 0) return;
+  game.busy = true;
+  game.items[itemId] -= 1;
+
+  if (itemId === "bottle") {
+    game.heroHp = Math.min(game.heroMaxHp, game.heroHp + 50);
+    game.debuffs = { heat: 0, smog: 0, shock: 0 };
+    playChip([[523, 0.08], [784, 0.12]], "triangle");
+    showHeroPop("+50 HP 淨化!", "#4ADE80");
+    setDialog(`💧 喝一口環保水壺！回復 +50 HP，並解除所有異常狀態（消暑抗熱浪＋解霧霾）！`);
+  } else if (itemId === "tree") {
+    game.heroHp = Math.min(game.heroMaxHp, game.heroHp + 30);
+    game.heroHalfDmg = true;
+    game.debuffs.smog = 0;
+    game.earthTemp = Math.max(1.1, +(game.earthTemp - 0.2).toFixed(2));
+    playChip([[440, 0.08], [554, 0.08], [659, 0.12]], "triangle");
+    showHeroPop("+30 HP 護盾!", "#86EFAC");
+    setDialog(`🌳 展開校園綠樹護盾！回復 +30 HP、下回合減傷 50%、淨化「霧霾虛弱」，地球降溫 0.2°C！`);
+  } else if (itemId === "label") {
+    game.bossShield = false;
+    game.nextBoost = true;
+    game.debuffs.shock = 0;
+    playChip([[659, 0.07], [880, 0.14]]);
+    showHeroPop("破盾×1.3!", "#FBBF24");
+    setDialog(`🏷️ 貼上「1 級節能標章護符」！擊碎魔王的高耗電護盾、解除「耗電麻痺」，下招傷害 ×1.3！`);
+  }
+
+  renderBattleUI();
+  setTimeout(() => proceedBossPhase(), 900);
+}
+
+function proceedBossPhase() {
+  // Trigger stage ambush quiz once on turn 2 or when boss <= 65% HP
+  if (!game.quizDoneThisStage && (game.turn >= 2 || game.bossHp <= game.bossMaxHp * 0.65)) {
+    game.quizDoneThisStage = true;
+    openQuizModal();
+    return;
+  }
+  bossAttack();
+}
+
+function bossAttack() {
+  const st = STAGES[game.stageIdx];
+  if (game.bossFrozen) {
+    game.bossFrozen = false;
+    game.turn += 1;
+    game.busy = false;
+    playChip([[659, 0.08], [523, 0.1]], "triangle");
+    setDialog(`❄️ ${st.name} 還在省電冰霜凍結中，本回合無法反擊！輪到勇者了！`);
+    renderBattleUI();
+    return;
+  }
+
+  // Pick Boss counterattack tier dynamically (light / strong / ultimate carbon move)
+  let movePool = st.moves;
+  let move;
+  if (game.bossHp <= game.bossMaxHp * 0.5 && game.turn % 2 === 0) {
+    move = movePool[2]; // 必殺碳排
+  } else if (game.turn % 2 === 1) {
+    move = movePool[0]; // 輕招
+  } else {
+    move = movePool[1]; // 強招
+  }
+
+  let dmg = move.dmg;
+  let shieldNote = "";
+  if (game.heroHalfDmg) {
+    dmg = Math.round(dmg * 0.5);
+    game.heroHalfDmg = false;
+    shieldNote = "（綠樹護盾減傷 50%）";
+  }
+
+  game.heroHp = Math.max(0, game.heroHp - dmg);
+  game.earthTemp = Math.min(4.2, +(game.earthTemp + move.tempUp).toFixed(2));
+
+  // Apply move debuffs
+  let debuffMsg = "";
+  if (move.debuff === "heat") {
+    game.debuffs.heat = Math.max(game.debuffs.heat, move.turns);
+    debuffMsg = "，勇者陷入「🥵 熱浪中暑（攻-25%）」！";
+  } else if (move.debuff === "smog") {
+    game.debuffs.smog = Math.max(game.debuffs.smog, move.turns);
+    debuffMsg = "，勇者陷入「🌫️ 霧霾虛弱（持續扣血）」！";
+  } else if (move.debuff === "shock") {
+    game.debuffs.shock = Math.max(game.debuffs.shock, move.turns);
+    debuffMsg = "，勇者陷入「⚡ 耗電麻痺（攻-20%）」！";
+  } else if (move.debuff === "both") {
+    game.debuffs.heat = Math.max(game.debuffs.heat, move.turns);
+    game.debuffs.smog = Math.max(game.debuffs.smog, move.turns);
+    debuffMsg = "，勇者同時陷入「🥵 熱浪中暑＋🌫️ 霧霾虛弱」！";
+  }
+
+  // Passive smog tick if already active
+  let smogNote = "";
+  if (game.debuffs.smog > 0 && move.debuff !== "smog" && move.debuff !== "both" && game.heroHp > 1) {
+    const smogDmg = game.stageIdx === 0 ? 6 : 8;
+    game.heroHp = Math.max(1, game.heroHp - smogDmg);
+    game.debuffs.smog -= 1;
+    smogNote = ` 🌫️ 霧霾另扣 ${smogDmg} HP！`;
+  }
+
+  triggerAttackFx("to-hero", move.fx);
+  const heroWrap = document.getElementById("heroBattleSpriteWrap");
+  heroWrap.classList.remove("hit");
+  void heroWrap.offsetWidth;
+  heroWrap.classList.add("hit");
+  setTimeout(() => heroWrap.classList.remove("hit"), 340);
+  showHeroPop(`-${dmg}${move.debuff ? " 異常!" : " HP"}`, move.fx);
+
+  if (move.tier === "【必殺碳排】") playChip([[196, 0.1], [155, 0.1], [110, 0.22]]);
+  else playChip([[180, 0.12], [130, 0.16]]);
+
+  if (game.heroHp <= 0) {
+    renderBattleUI();
+    setTimeout(() => openRetryModal(), 550);
+    return;
+  }
+
+  game.turn += 1;
+  game.busy = false;
+  setDialog(`💥 ${st.name}反擊使出${move.tier}「${move.name}」！${shieldNote}造成 ${dmg} 傷害、地球升溫 +${move.tempUp.toFixed(2)}°C${debuffMsg}${smogNote}`);
+  renderBattleUI();
+}
+
+// ==================== 8. EXP & LEVELING ====================
+function gainExp(amount) {
+  game.exp += amount;
+  let leveledUp = false;
+  while (game.lv < LEVELS.length && game.exp >= LEVELS[game.lv].expNeed) {
+    game.lv += 1;
+    const lvObj = LEVELS[game.lv - 1];
+    game.heroMaxHp = lvObj.maxHp;
+    game.heroHp = lvObj.maxHp;
+    game.atkMult = lvObj.mult;
+    leveledUp = true;
+  }
+  if (leveledUp) {
+    playChip([[523, 0.08], [659, 0.08], [784, 0.08], [1046, 0.2]]);
+  }
+  return leveledUp;
+}
+
+// ==================== 9. AMBUSH QUIZ MODAL ====================
+let currentQuiz = null;
+function openQuizModal() {
+  const pool = QUIZ_POOLS[game.stageIdx];
+  currentQuiz = pool[Math.floor(Math.random() * pool.length)];
+  document.getElementById("quizQuestion").textContent = currentQuiz.q;
+  const optHost = document.getElementById("quizOptions");
+  optHost.innerHTML = "";
+  document.getElementById("quizFeedback").style.display = "none";
+  document.getElementById("quizContinueBtn").style.display = "none";
+
+  playChip([[440, 0.08], [587, 0.1]]);
+  currentQuiz.opts.forEach((optText, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "quiz-opt";
+    btn.textContent = optText;
+    btn.onclick = () => answerQuiz(idx);
+    optHost.appendChild(btn);
+  });
+  document.getElementById("quizModal").classList.add("show");
+}
+
+function answerQuiz(idx) {
+  const buttons = document.querySelectorAll("#quizOptions .quiz-opt");
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === currentQuiz.ans) b.classList.add("correct");
+    else if (i === idx) b.classList.add("wrong");
+  });
+
+  const fb = document.getElementById("quizFeedback");
+  fb.style.display = "block";
+  if (idx === currentQuiz.ans) {
+    game.quizCorrectCount += 1;
+    const counterDmg = 60 + game.stageIdx * 18;
+    game.pendingQuizCounter = counterDmg;
+    gainExp(30);
+    playChip([[523, 0.07], [659, 0.07], [784, 0.14]]);
+    fb.innerHTML = `<strong style="color:#4ADE80;">✅ 完美格擋＋知識反擊蓄力！</strong><br/>${currentQuiz.exp}<br/><span style="color:#FBBF24;">點擊「繼續戰鬥」將對魔王發動 ${counterDmg} 點反擊傷害，並已獲得 +30 EXP！</span>`;
+  } else {
+    game.pendingQuizCounter = 0;
+    game.heroHp = Math.max(1, game.heroHp - 18);
+    playChip([[220, 0.12], [165, 0.15]]);
+    fb.innerHTML = `<strong style="color:#FCA5A5;">💡 原來如此！受到 18 點熱浪擦傷：</strong><br/>${currentQuiz.exp}`;
+  }
+  document.getElementById("quizContinueBtn").style.display = "block";
+  renderBattleUI();
+}
+
+function closeQuizModal() {
+  document.getElementById("quizModal").classList.remove("show");
+  if (game.pendingQuizCounter > 0) {
+    const dmg = game.pendingQuizCounter;
+    game.pendingQuizCounter = 0;
+    game.bossHp = Math.max(0, game.bossHp - dmg);
+    const kgNow = +(dmg / 100).toFixed(2);
+    game.savedKg = +(game.savedKg + kgNow).toFixed(2);
+    game.earthTemp = Math.max(1.1, +(game.earthTemp - 0.15).toFixed(2));
+    triggerAttackFx("to-boss", "#4ADE80");
+    hitBossAnimation();
+    showDmgPop(`知識反擊 -${dmg}!`, "#4ADE80");
+    playChip([[523, 0.06], [784, 0.06], [1046, 0.14]]);
+    setDialog(`✅ 突襲問答完美格擋！發動知識反擊造成 ${dmg} 點傷害（少排 ${kgNow.toFixed(2)} kg CO₂e）！`);
+    renderBattleUI();
+    if (game.bossHp <= 0) {
+      setTimeout(() => handleStageVictory(), 800);
+      return;
+    }
+    setTimeout(() => {
+      game.turn += 1;
+      game.busy = false;
+      renderBattleUI();
+    }, 650);
+    return;
+  }
+  if (game.bossHp <= 0) {
+    handleStageVictory();
+    return;
+  }
+  game.turn += 1;
+  game.busy = false;
+  setDialog("▶ 突襲問答結束！輪到勇者出招！");
+  renderBattleUI();
+}
+
+// ==================== 10. STAGE CLEAR & RETRY ====================
+function handleStageVictory() {
+  const st = STAGES[game.stageIdx];
+  const prevLv = game.lv;
+  gainExp(st.clearExp);
+  const leveled = game.lv > prevLv;
+  const lvObj = LEVELS[game.lv - 1];
+
+  // Refill sustainable items on stage clear
+  if (game.stageIdx < 2) {
+    game.items.bottle = Math.min(3, game.items.bottle + 2);
+    game.items.tree = Math.min(2, game.items.tree + 1);
+    game.items.label = Math.min(2, game.items.label + 1);
+  }
+
+  playChip([[523, 0.08], [659, 0.08], [784, 0.08], [1046, 0.22]]);
+  const isFinal = game.stageIdx === 2;
+  document.getElementById("stageModalTitle").textContent = isFinal ? "🏆 終極大魔王封印成功！" : `🎉 第 ${game.stageIdx + 1} 關通關！`;
+  document.getElementById("stageModalBody").innerHTML = `
+    <div>成功淨化 <strong>${st.name}</strong>！</div>
+    <div style="margin-top:6px;">✨ 獲得通關經驗值：<strong>+${st.clearExp} EXP</strong>（目前累積 ${game.exp} EXP）</div>
+    ${leveled ? `<div style="margin-top:6px;color:#FDE047;font-weight:900;">⬆️ 升級了！勇者晉升為「LV.${game.lv} ${lvObj.title}」（HP 全滿、技能威力 ${lvObj.mult.toFixed(2)}×）！</div>` : ""}
+    ${!isFinal ? `<div style="margin-top:6px;color:#86EFAC;">🎒 道具補給：環保水壺 +2、綠樹護盾 +1、1 級節能護符 +1！</div>` : `<div style="margin-top:6px;color:#86EFAC;">📜 準備領取你的《龍埔勇者 7 日微氣候封印契約》！</div>`}
+  `;
+  const btn = document.getElementById("stageModalBtn");
+  btn.textContent = isFinal ? "📜 生成我的 7 日封印契約 ➔" : `▶ 前往第 ${game.stageIdx + 2} 關`;
+  game.modalAction = isFinal ? "victory" : "nextStage";
+  document.getElementById("stageModal").classList.add("show");
+}
+
+function openRetryModal() {
+  playChip([[261, 0.12], [220, 0.12], [174, 0.22]]);
+  document.getElementById("stageModalTitle").textContent = "💧 勇者暫時力竭了！";
+  document.getElementById("stageModalBody").innerHTML = `
+    <div>不用擔心！你的 <strong>LV.${game.lv} 等級與 EXP 全部保留</strong>，喝口環保水壺的水，直接滿血重新挑戰本關吧！</div>
+    <div style="margin-top:6px;color:#FBBF24;">小提醒：多看「弱點標籤」並搭配「🎒 永續道具」或「Combo 秘笈」會更好打喔！</div>
+  `;
+  document.getElementById("stageModalBtn").textContent = "🔄 滿血重新挑戰本關";
+  game.modalAction = "retryStage";
+  document.getElementById("stageModal").classList.add("show");
+}
+
+function handleStageModalAction() {
+  document.getElementById("stageModal").classList.remove("show");
+  if (game.modalAction === "nextStage") {
+    loadStage(game.stageIdx + 1);
+  } else if (game.modalAction === "retryStage") {
+    game.heroHp = game.heroMaxHp;
+    game.items.bottle = Math.max(2, game.items.bottle);
+    loadStage(game.stageIdx);
+  } else if (game.modalAction === "victory") {
+    showVictoryScreen();
+  }
+}
+
+// ==================== 11. VICTORY & 7-DAY SEAL CONTRACT ====================
+function showVictoryScreen() {
+  switchScreen("victoryScreen");
+  const heroDef = HERO_DEFS.find(h => h.id === game.heroId);
+  renderPixelSprite(document.getElementById("victoryHeroCanvas"), heroDef, 4);
+
+  const balloons = Math.round(game.savedKg * 50);
+  const team7Kg = Math.round(game.savedKg * 0.4 * 250 * 7);
+  const trees = Math.max(1, Math.round(team7Kg / 12));
+
+  document.getElementById("vHeroSummary").textContent = `${game.stuClass}班 ${game.stuSeat}號 ${game.stuName}（LV.${game.lv} ${LEVELS[game.lv - 1].title}）`;
+  document.getElementById("vSavedKg").textContent = game.savedKg.toFixed(2) + " kg";
+  document.getElementById("vBalloons").textContent = balloons;
+  document.getElementById("vCombos").textContent = game.comboCount;
+  document.getElementById("vQuizScore").textContent = `${game.quizCorrectCount} / 3`;
+  document.getElementById("vTrees").textContent = trees;
+
+  // Pick top 3 most-used skills for the 7-day pledge
+  const ranked = Object.entries(game.skillUses)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([id]) => SKILLS.find(s => s.id === id))
+    .filter(Boolean);
+  const fallback = [SKILLS[0], SKILLS[2], SKILLS[4]];
+  const finalThree = ranked.length >= 3 ? ranked : [...ranked, ...fallback.filter(f => !ranked.includes(f))].slice(0, 3);
+
+  document.getElementById("pledgeTextarea").value = finalThree.map((s, i) => `${i + 1}. ${s.pledge}`).join("\n");
+  document.getElementById("cClass").textContent = game.stuClass;
+  document.getElementById("cSeat").textContent = game.stuSeat;
+  document.getElementById("cName").textContent = game.stuName;
+  document.getElementById("cCarbonResult").textContent = `${game.savedKg.toFixed(2)} kg CO₂e（少吹 ${balloons} 顆氣球）`;
+  document.getElementById("cTeamResult").textContent = `約 ${team7Kg} kg ≈ 拯救 ${trees} 棵大樹！`;
+  syncContractPreview();
+}
+
+function syncContractPreview() {
+  document.getElementById("cPledgeText").textContent = document.getElementById("pledgeTextarea").value.trim() || "請輸入你的 7 日微氣候行動！";
+  document.getElementById("cCampusIdea").textContent = document.getElementById("campusIdeaInput").value.trim() || "（尚未填寫）";
+}
+
+function restartFullGame() {
+  switchScreen("setupScreen");
+  initSetup();
+}
+
+initSetup();
+</script>
+</body>
+</html>
