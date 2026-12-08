@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>龍埔勇者大戰碳排魔王｜SDG 13 點陣 RPG 冒險</title>
+<title>龍埔勇者大戰碳排魔王｜SDG 13 氣候行動</title>
 <style>
   :root {
     --dq-bg: #081126;
@@ -827,14 +827,14 @@
   <div class="dq-box setup-header">
     <div>
       <div class="setup-badge">龍埔國小 115上 六年級國際教育｜SDG 13 氣候行動</div>
-      <h1>⚔️ 龍埔勇者大戰碳排魔王（8-bit 點陣冒險版）</h1>
+      <h1>⚔️ 龍埔勇者大戰碳排魔王</h1>
     </div>
-    <button class="btn-dq btn-dark" id="soundBtnSetup" onclick="toggleSound()">🔊 8-bit 音效：開</button>
+    <button class="btn-dq btn-dark" id="soundBtnSetup" onclick="toggleSound()">🔊 音效：開</button>
   </div>
 
   <div class="setup-grid">
     <div class="dq-box setup-card">
-      <div class="sec-title"><span>1. 勇者冒險登錄（班級、座號、勇者名稱）</span></div>
+      <div class="sec-title"><span>1. 勇者冒險登錄</span></div>
       <div class="form-row">
         <div class="field">
           <label for="stuClass">班級</label>
@@ -854,7 +854,7 @@
         </div>
       </div>
 
-      <div class="sec-title"><span>2. 選擇你的點陣勇者外觀</span><span style="font-size:12px;color:#93C5FD;">點擊角色切換</span></div>
+      <div class="sec-title"><span>2. 選擇你的勇者外觀</span><span style="font-size:12px;color:#93C5FD;">點擊角色切換</span></div>
       <div class="hero-grid" id="heroChoices"></div>
 
       <div class="dq-sub" style="padding:10px 12px;font-size:12.5px;line-height:1.55;color:#E2E8F0;">
@@ -1659,7 +1659,7 @@ function playChip(notes, wave = "square") {
 
 function toggleSound() {
   game.soundOn = !game.soundOn;
-  const label = game.soundOn ? "🔊 8-bit 音效：開" : "🔇 8-bit 音效：關";
+  const label = game.soundOn ? "🔊 音效：開" : "🔇 音效：關";
   document.getElementById("soundBtnSetup").textContent = label;
   document.getElementById("soundBtnBattle").textContent = game.soundOn ? "🔊 音效：開" : "🔇 靜音";
 }
@@ -1747,67 +1747,137 @@ const ITEMS_DEF = [
   { id: "label",  name: "🏷️ 1 級節能護符", desc: "擊碎「5 級耗電護盾」＋下招 ×1.3＋解除耗電麻痺" }
 ];
 
-const QUIZ_POOLS = [
-  [
-    {
-      q: "同學說：「今天寒流來好冷喔，可見根本沒有全球暖化！」這句話錯在哪裡？",
-      opts: ["A. 把短期的「天氣」誤認成長期的「氣候」趨勢", "B. 台灣冬天本來就不會受氣候影響", "C. 只有夏天才會有氣候變遷"],
-      ans: 0,
-      exp: "單一天的冷暖是「天氣」；全球暖化看的是幾十年來的長期「氣候」平均趨勢！"
-    },
-    {
-      q: "在學校教室裡，下面哪一個行為最容易產生看不見的「隱形碳排」？",
-      opts: ["A. 用雙面影印紙計算數學", "B. 去上科任課時，教室沒人卻讓冷氣與電子白板繼續開著", "C. 下課走樓梯去操場打球"],
-      ans: 1,
-      exp: "空教室冷氣、電燈與大屏待機空轉，會白白浪費大量電力與燃煤碳排！"
-    },
-    {
-      q: "關於台灣環保署「碳足跡標章」上的數字（例如 0.3 kg vs 1.5 kg CO₂e），哪個正確？",
-      opts: ["A. 數字越大代表越環保", "B. 數字越小代表製造與使用過程排碳越少、越低碳", "C. 只看包裝有沒有綠色葉子就好"],
-      ans: 1,
-      exp: "碳足跡標章標示產品生命週期的排碳量，數字越小越減碳！"
-    }
-  ],
-  [
-    {
-      q: "買家裡的新冷氣或除濕機時，選哪一種標示最省電減碳？",
-      opts: ["A. 能源效率第 5 級", "B. 能源效率第 3 級", "C. 能源效率第 1 級＋節能標章"],
-      ans: 2,
-      exp: "台灣能源效率分級中「1 級」最省電，搭配節能標章可比一般家電省約 30% 電力！"
-    },
-    {
-      q: "為什麼我們討論極端氣候時，常提到「氣候正義」？",
-      opts: ["A. 因為排碳最多的國家受災最輕，排碳少的發展中國家卻承受嚴重洪水與乾旱", "B. 只有大國才需要減碳", "C. 氣候變遷只影響動物不影響人類"],
-      ans: 0,
-      exp: "氣候正義提醒我們：高排碳國家應承擔責任並協助受災嚴重的脆弱地區。"
-    },
-    {
-      q: "面對海平面上升或極端暴雨，下面哪一種屬於「調適智慧（Adaptation）」？",
-      opts: ["A. 孟加拉居民在淹水期建造「水上漂浮學校與漂浮菜園」", "B. 不出門就不會遇到極端氣候", "C. 把空調開到 18°C 消暑"],
-      ans: 0,
-      exp: "水上漂浮學校讓孩子在洪水季仍能上學，是經典的在地氣候調適智慧！"
-    }
-  ],
-  [
-    {
-      q: "《巴黎協定》科學家呼籲全球本世紀末升溫盡量守在哪一條防線內？",
-      opts: ["A. +0.2°C", "B. +1.5°C", "C. +5.0°C"],
-      ans: 1,
-      exp: "守住 +1.5°C 防線能大幅降低珊瑚礁白化、海平面上升與極端熱浪危機！"
-    },
-    {
-      q: "如果龍埔六年級 250 位同學每人每天只少排 0.4 kg CO₂e，一週（7 天）總共可減少多少？",
-      opts: ["A. 只有 2.8 kg", "B. 高達 700 kg（相當於約 58 棵大樹一年的吸碳量！）", "C. 大約 10 kg"],
-      ans: 1,
-      exp: "0.4 × 250 × 7 = 700 kg！小改變乘上全體師生的力量非常驚人！"
-    },
-    {
-      q: "如果一位同學生活習慣已經非常低碳，他還可以做什麼來擴大減碳？",
-      opts: ["A. 什麼都不用做，已經完美了", "B. 轉職「氣候領航員」，穩定維持並帶動家人與同學一起減碳", "C. 多買幾件快時尚衣服慶祝"],
-      ans: 1,
-      exp: "自己做到的減碳是「減法」，帶動身邊的人一起行動才是「乘法」影響力！"
-    }
-  ]
+const EXIT_TICKET_QUIZ = [
+  {
+    tag: "天氣 vs. 氣候變遷",
+    q: "冬天寒流來襲時，小華說：「今天明明冷到發抖，怎麼可能『全球暖化』？」哪一個說法最能釐清他的誤會？",
+    opts: [
+      "A. 全球暖化只會發生在北極和南極，台灣不會受影響",
+      "B. 「天氣」是短時間的冷暖晴雨，「全球暖化」是指長期平均氣溫上升，且會讓極端冷熱都更頻繁發生",
+      "C. 只要冬天有下雪，就代表地球的溫室氣體已經全部消失了",
+      "D. 地球暖化的意思是全球每一天、每一個地方都一定比前一天更熱"
+    ],
+    ans: 1,
+    okMsg: "天氣是「今天穿什麼衣服」，氣候是「衣櫃裡有哪些衣服」。全球暖化是長期平均氣溫上升，還會讓極端天氣更頻繁！",
+    errMsg: "寒流是短期的「天氣」，全球暖化是幾十年來的長期「氣候」趨勢，暖化反而會讓極端冷熱都更頻繁喔！"
+  },
+  {
+    tag: "溫室效應主因",
+    q: "適度的「溫室效應」原本能讓地球保持適溫。近百年來地球為什麼像「夏天蓋了三層厚羽絨被」一樣發燒升溫？",
+    opts: [
+      "A. 因為臭氧層破洞讓過多陽光直接照進地球，造成全球暖化",
+      "B. 因為太陽黑子活動大幅增加，跟人類排放的氣體沒有關係",
+      "C. 因為動植物呼吸吐出太多二氧化碳，跟燃燒煤和石油無關",
+      "D. 因為人類大量燃燒煤、石油與天然氣，加上砍伐森林，使二氧化碳等溫室氣體過量累積"
+    ],
+    ans: 3,
+    okMsg: "人類燃燒化石燃料（煤、石油、天然氣）與砍伐森林，讓大氣累積過多溫室氣體，就像幫地球蓋了太多層厚棉被！",
+    errMsg: "「臭氧層破洞」主要是讓紫外線增加，並不是全球暖化的主因！近百年異常升溫主要是燃燒化石燃料與砍伐森林造成的。"
+  },
+  {
+    tag: "海洋與台灣衝擊",
+    q: "有同學認為：「極地冰山融化離台灣很遠，跟我們沒關係。」哪一項事實最能說明台灣也是氣候變遷的當事人？",
+    opts: [
+      "A. 台灣四面環海，海平面上升威脅沿海，海水變暖也引發珊瑚白化、颱風增強與短時強降雨更頻繁",
+      "B. 台灣地處亞熱帶，全球暖化只會讓台灣冬天變得更舒服，沒有壞處",
+      "C. 冰山融化的水只會留在北極附近，不會流進太平洋影響台灣",
+      "D. 珊瑚白化是海洋生物自然換顏色的現象，與海水升溫完全無關"
+    ],
+    ans: 0,
+    okMsg: "台灣四面環海，海平面上升、珊瑚白化、颱風增強與夏季高溫暴雨都直接影響我們的生活，沒有人是局外人！",
+    errMsg: "全球海洋彼此相通，暖化導致冰山融化與海水升溫，對四面環海的台灣（珊瑚生態、沿海安全、天氣）都有直接衝擊。"
+  },
+  {
+    tag: "六大洲極端氣候",
+    q: "我們在課堂研究了六大洲極端氣候案例（澳洲野火、孟加拉洪水、東非乾旱、歐洲熱浪、美洲颶風）。這顯示了什麼影響？",
+    opts: [
+      "A. 氣候災難只會影響動物，人類的糧食價格與經濟完全不受影響",
+      "B. 只有發展中國家會遇到極端氣候，歐美等已開發國家與台灣絕對安全",
+      "C. 全球暖化讓水循環極端化，同時造成乾旱野火與暴雨颶風，並連帶衝擊人類居住、農林經濟與野生動物棲地",
+      "D. 全球暖化只會讓下雨天變多，絕對不會引發乾旱或河川水位驟降"
+    ],
+    ans: 2,
+    okMsg: "全球暖化讓水循環與海洋能量失控，乾的地方更乾、濕的地方更濕，六大洲的人類、經濟與生態都受連鎖衝擊！",
+    errMsg: "不論歐美或台灣，極端熱浪、颶風、暴雨與乾旱都會連帶影響居住安全、農林物價與自然棲地。"
+  },
+  {
+    tag: "多元調適智慧",
+    q: "孟加拉居民發展出「水上漂浮農園」、東非建造「沙壩集水」、巴黎打造「清涼島」。這些例子最能帶給我們什麼啟發？",
+    opts: [
+      "A. 不同文化與地區的居民都展現了結合在地智慧與自然共生的「韌性與調適能力」，值得我們尊重並互相學習",
+      "B. 既然當地居民已經想出適應方法，高排碳國家就不需要再努力減碳了",
+      "C. 只有依賴昂貴的高科技機器才能對抗氣候變遷，傳統智慧毫無用處",
+      "D. 這些調適方法只適合國外，台灣完全不需要任何防災或都市降溫設計"
+    ],
+    ans: 0,
+    okMsg: "水上漂浮農園、沙壩集水與清涼島都是珍貴的在地調適智慧，展現多元文化的韌性，值得我們尊重與學習！",
+    errMsg: "面對氣候挑戰，各國居民發展出結合自然的調適智慧，但我們仍須同步努力減碳，不能只依賴別人調適。"
+  },
+  {
+    tag: "氣候正義",
+    q: "東非與南亞許多居民既沒大量開車也很少開冷氣，卻承受嚴重的糧食短缺與洪水災難。這提醒了我們哪一個重要觀念？",
+    opts: [
+      "A. 氣候災難純粹是運氣不好，跟其他國家的人類活動無關",
+      "B. 受災地區應該自己蓋高牆防災，高排碳地區不需要調整生活方式",
+      "C. 「氣候正義」—— 高排碳生活方式與受苦最深的脆弱族群之間存在不公平，高排碳地區更應負起減碳責任",
+      "D. 只有沒有工廠的農業國家會受影響，工業化國家不會受災"
+    ],
+    ans: 2,
+    okMsg: "這就是「氣候正義」：排碳最少的人卻承受最嚴重的災難。理解這一點，能讓我們更有同理心並願意負起責任！",
+    errMsg: "溫室氣體會在整個大氣層擴散，排碳最少的人往往承受最嚴重衝擊，這就是我們必須關心「氣候正義」的原因。"
+  },
+  {
+    tag: "碳足跡標章數值",
+    q: "比較兩項同類型的商品或生活選擇時，關於台灣環保署「碳足跡標章」上的數值（kg CO₂e），哪一個判讀方式「正確」？",
+    opts: [
+      "A. 碳足跡數值越「大」代表減碳效果越好，應優先選擇數值大的選項",
+      "B. 碳足跡數值越「小」代表產生的溫室氣體越少、越低碳，例如步行（0.0 kg）比汽車接送（1.5 kg）更友善地球",
+      "C. 碳足跡只計算商品丟進垃圾桶的重量，不包含製造與運輸過程",
+      "D. 只要商品包裝是綠色的，碳足跡數值就一定是零"
+    ],
+    ans: 1,
+    okMsg: "碳足跡標籤上的數值代表全生命週期排碳量，數值越「小」越低碳環保（如步行 0.0 kg 遠低於汽車接送 1.5 kg）！",
+    errMsg: "別搞混方向囉！碳足跡數值是「排碳量」，數值越「小」才代表排碳越少、越低碳！"
+  },
+  {
+    tag: "校園高效率減碳",
+    q: "我們盤點了龍埔校園與日常生活的隱形排碳。請問下列哪一組做法「最能有效減少」日常生活中的碳排放量？",
+    opts: [
+      "A. 教室沒人時冷氣和電燈繼續開著，但平常有把垃圾丟進回收桶",
+      "B. 每天請家長開汽車單獨接送，但隨身攜帶環保筷卻從未使用",
+      "C. 為了省電不吹冷氣，但每天中午都把一半的營養午餐倒進廚餘桶",
+      "D. 住家近時改用步行或單車上學、冷氣開 26°C 以上配電風扇、營養午餐不剩食、自備水壺"
+    ],
+    ans: 3,
+    okMsg: "低碳交通、節能開冷氣配風扇、惜食不浪費午餐與自備水壺，都是校園裡減碳效果最直接又具體的好方法！",
+    errMsg: "別小看「食物浪費」、「冷氣空轉」和「汽車單獨接送」！把午餐倒掉等於浪費背後所有的種植與烹煮排碳喔！"
+  },
+  {
+    tag: "SMART 承諾原則",
+    q: "簽署「7 日微氣候行動承諾卡」要符合具體做得到的 SMART 原則。哪一位同學的承諾「最具體且最容易持續實踐」？",
+    opts: [
+      "A. 小安：「我承諾這週一、三、五午餐吃多少打多少不留廚餘，並每天自備環保水壺不買瓶裝飲料。」",
+      "B. 小明：「我承諾從今天起我要拯救全世界，讓地球明年馬上降溫 5 度。」",
+      "C. 小美：「我承諾未來 7 天完全不用任何電、不吃任何食物、不出門。」",
+      "D. 小傑：「我承諾我要愛護地球、做個環保好寶寶。」"
+    ],
+    ans: 0,
+    okMsg: "好的微氣候承諾要「具體、可衡量、做得到」，寫清楚時間與行動（如一三五午餐不剩食、自備水壺）才能落實 7 天！",
+    errMsg: "空泛的口號（愛地球）或做不到的極端承諾（完全不用電）都很難持續，選擇具體可行的日常小事最有效！"
+  },
+  {
+    tag: "集體乘數效應",
+    q: "有人灰心地說：「我只是國小生，少用塑膠袋、多走幾步路上學根本沒幫助！」哪一個觀點最符合 SDG 13 的公民精神？",
+    opts: [
+      "A. 個人減碳太微不足道，只能完全等待政府修法或企業改變",
+      "B. 等待未來科學家發明超級機器吸光二氧化碳就好，不必改變習慣",
+      "C. 改變氣候不需要少數人做到完美，而需要每個人每天多做一點點，累積起來就能產生巨大的減碳乘數效應",
+      "D. 如果不能馬上做到 100% 零排碳，那平常的小幅減碳就沒有價值"
+    ],
+    ans: 2,
+    okMsg: "改變氣候不需要少數人做到完美，只要龍埔六年級 250 位同學每天少排一點碳，一週就能省下數百公斤二氧化碳！",
+    errMsg: "不能只被動等待政府或科技！微氣候行動的力量在於「乘數效應」——每個人每天持續做一件具體小事，就能改變世界！"
+  }
 ];
 
 // ==================== 4. GAME STATE ====================
@@ -1839,6 +1909,7 @@ const game = {
   savedKg: 0,
   comboCount: 0,
   quizCorrectCount: 0,
+  quizDeck: [],
   skillUses: {},
   items: { bottle: 3, tree: 2, label: 2 },
   modalAction: null
@@ -1886,6 +1957,7 @@ function startAdventure() {
   game.savedKg = 0;
   game.comboCount = 0;
   game.quizCorrectCount = 0;
+  game.quizDeck = buildShuffledQuizDeck();
   game.skillUses = {};
   game.items = { bottle: 3, tree: 2, label: 2 };
 
@@ -2408,10 +2480,22 @@ function gainExp(amount) {
 
 // ==================== 9. AMBUSH QUIZ MODAL ====================
 let currentQuiz = null;
+function buildShuffledQuizDeck() {
+  const arr = EXIT_TICKET_QUIZ.map((_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 function openQuizModal() {
-  const pool = QUIZ_POOLS[game.stageIdx];
-  currentQuiz = pool[Math.floor(Math.random() * pool.length)];
-  document.getElementById("quizQuestion").textContent = currentQuiz.q;
+  if (!game.quizDeck || game.quizDeck.length === 0) {
+    game.quizDeck = buildShuffledQuizDeck();
+  }
+  const qIdx = game.quizDeck.pop();
+  currentQuiz = EXIT_TICKET_QUIZ[qIdx];
+  document.getElementById("quizQuestion").innerHTML = `<span style="display:inline-block;font-size:11.5px;background:#1E3A8A;border:1px solid #93C5FD;color:#DBEAFE;padding:1px 8px;border-radius:4px;margin-bottom:5px;">出場券精選｜${currentQuiz.tag}</span><br/>${currentQuiz.q}`;
   const optHost = document.getElementById("quizOptions");
   optHost.innerHTML = "";
   document.getElementById("quizFeedback").style.display = "none";
@@ -2444,12 +2528,12 @@ function answerQuiz(idx) {
     game.pendingQuizCounter = counterDmg;
     gainExp(30);
     playChip([[523, 0.07], [659, 0.07], [784, 0.14]]);
-    fb.innerHTML = `<strong style="color:#4ADE80;">✅ 完美格擋＋知識反擊蓄力！</strong><br/>${currentQuiz.exp}<br/><span style="color:#FBBF24;">點擊「繼續戰鬥」將對魔王發動 ${counterDmg} 點反擊傷害，並已獲得 +30 EXP！</span>`;
+    fb.innerHTML = `<strong style="color:#4ADE80;">✅ 完美格擋＋知識反擊蓄力！</strong><br/>${currentQuiz.okMsg}<br/><span style="color:#FBBF24;">點擊「繼續戰鬥」將對魔王發動 ${counterDmg} 點反擊傷害，並已獲得 +30 EXP！</span>`;
   } else {
     game.pendingQuizCounter = 0;
     game.heroHp = Math.max(1, game.heroHp - 18);
     playChip([[220, 0.12], [165, 0.15]]);
-    fb.innerHTML = `<strong style="color:#FCA5A5;">💡 原來如此！受到 18 點熱浪擦傷：</strong><br/>${currentQuiz.exp}`;
+    fb.innerHTML = `<strong style="color:#FCA5A5;">💡 原來如此！受到 18 點熱浪擦傷：</strong><br/>${currentQuiz.errMsg}`;
   }
   document.getElementById("quizContinueBtn").style.display = "block";
   renderBattleUI();
