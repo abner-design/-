@@ -88,49 +88,50 @@
   }
   .setup-grid {
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: 1fr 2fr;
     gap: 12px;
     flex: 1;
     min-height: 0;
   }
   .setup-card {
-    padding: 14px 16px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     min-height: 0;
     overflow-y: auto;
   }
   .sec-title {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 900;
     color: var(--dq-gold);
     border-bottom: 2px dashed rgba(255,255,255,0.25);
-    padding-bottom: 5px;
+    padding-bottom: 4px;
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
   .form-row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.4fr;
-    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
+  .field-full { grid-column: 1 / -1; }
   .field label {
     display: block;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 800;
     color: #CBD5E1;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
   .field select, .field input {
     width: 100%;
-    padding: 8px 10px;
+    padding: 6px 9px;
     border: 2px solid #94A3B8;
     border-radius: 4px;
     background: #081126;
     color: #FFFFFF;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 800;
     font-family: inherit;
   }
@@ -141,13 +142,13 @@
   .hero-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 7px;
   }
   .hero-card {
     border: 2px solid #475569;
     background: #081126;
     border-radius: 6px;
-    padding: 10px 8px;
+    padding: 7px 4px;
     text-align: center;
     cursor: pointer;
     transition: transform 0.12s ease, border-color 0.12s ease;
@@ -155,18 +156,18 @@
   }
   .hero-card:hover { transform: translateY(-2px); border-color: #CBD5E1; }
   .hero-card.selected {
-    border: 3px solid var(--dq-gold);
+    border: 2.5px solid var(--dq-gold);
     background: #172B5E;
-    box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
   }
   .hero-cursor {
     display: none;
     position: absolute;
-    top: 6px;
-    left: 8px;
+    top: 4px;
+    left: 5px;
     color: var(--dq-gold);
     font-weight: 900;
-    font-size: 14px;
+    font-size: 12px;
     animation: blink 0.9s infinite;
   }
   .hero-card.selected .hero-cursor { display: block; }
@@ -174,31 +175,75 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 74px;
-    margin-bottom: 4px;
+    height: 54px;
+    margin-bottom: 3px;
   }
-  .hero-card strong { display: block; font-size: 14px; color: #FFFFFF; }
-  .hero-card small { display: block; font-size: 11.5px; color: #93C5FD; margin-top: 2px; }
+  .hero-card strong { display: block; font-size: 12.5px; color: #FFFFFF; }
+  .hero-card small { display: block; font-size: 10.5px; color: #93C5FD; margin-top: 1px; }
 
-  .stage-preview-list { display: flex; flex-direction: column; gap: 8px; }
-  .stage-preview-item {
+  /* Right 2/3 World Map Stage */
+  .world-map-stage {
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+    background: #050B1A;
+  }
+  #feverEarthCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+  .world-alert-bar {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    z-index: 4;
+    background: rgba(127, 29, 29, 0.88);
+    border: 2px solid #FCA5A5;
+    border-radius: 6px;
+    padding: 5px 12px;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 10px;
-    padding: 8px 10px;
-    background: #081126;
-    border: 2px solid #334155;
-    border-radius: 6px;
-  }
-  .stage-tag {
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 900;
-    padding: 2px 7px;
-    border-radius: 4px;
+    color: #FEF2F2;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.55);
+  }
+  .boss-pin {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    animation: bossFloat 2.6s ease-in-out infinite;
+  }
+  .boss-pin-tag {
+    background: rgba(8, 17, 38, 0.92);
+    border: 2px solid #FFFFFF;
+    border-radius: 6px;
+    padding: 4px 8px;
+    text-align: center;
+    box-shadow: 2px 2px 0 #000;
+    white-space: nowrap;
+  }
+  .boss-pin-tag .stage-tag {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 3px;
     background: #1E3A8A;
     color: #BFDBFE;
-    flex-shrink: 0;
+    margin-bottom: 2px;
   }
+  .boss-pin-tag strong { display: block; font-size: 12px; color: #FDE047; }
+  .boss-pin-tag small { display: block; font-size: 10.5px; color: #CBD5E1; font-weight: 700; }
   .btn-dq {
     border: 3px solid #FFFFFF;
     background: #15803D;
@@ -833,70 +878,78 @@
   </div>
 
   <div class="setup-grid">
-    <div class="dq-box setup-card">
-      <div class="sec-title"><span>1. 勇者冒險登錄</span></div>
-      <div class="form-row">
-        <div class="field">
-          <label for="stuClass">班級</label>
-          <select id="stuClass">
-            <option>601</option><option>602</option><option>603</option>
-            <option>604</option><option>605</option><option>606</option>
-            <option>607</option><option selected>608</option><option>609</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="stuSeat">座號</label>
-          <input id="stuSeat" type="number" min="1" max="35" value="1" />
-        </div>
-        <div class="field">
-          <label for="stuName">姓名（勇者名稱）</label>
-          <input id="stuName" type="text" placeholder="請輸入姓名" maxlength="14" />
-        </div>
-      </div>
-
-      <div class="sec-title"><span>2. 選擇你的勇者外觀</span><span style="font-size:12px;color:#93C5FD;">點擊角色切換</span></div>
-      <div class="hero-grid" id="heroChoices"></div>
-
-      <div class="dq-sub" style="padding:10px 12px;font-size:12.5px;line-height:1.55;color:#E2E8F0;">
-        <strong style="color:#FBBF24;">💡 冒險小秘訣：</strong>
-        針對魔王「弱點屬性」出招可拿額外 EXP；連續兩回合搭配<strong>科學減碳 Combo</strong>（例如「冷氣 26°C」接「1 級節能標章」）會觸發<strong>凍結、回血或超級爆擊</strong>！
-      </div>
-    </div>
-
+    <!-- Left 1/3: Registration + Hero Selection + Start CTA -->
     <div class="dq-box setup-card" style="justify-content:space-between;">
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <div class="sec-title"><span>3. 三大碳排魔王關卡預告</span></div>
-        <div class="stage-preview-list">
-          <div class="stage-preview-item">
-            <canvas id="prevBoss0" class="pixel" width="48" height="48"></canvas>
-            <div>
-              <span class="stage-tag">第 1 關｜🏜️ 旱地平原</span>
-              <strong style="font-size:13.5px;margin-left:6px;">📺 空轉待機怪・吃電史萊姆王</strong>
-              <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;">弱點：🏫 校園節能、🍽️ 飲食減廢（220 HP）</div>
-            </div>
+        <div class="sec-title"><span>1. 勇者冒險登錄</span></div>
+        <div class="form-row">
+          <div class="field">
+            <label for="stuClass">班級</label>
+            <select id="stuClass">
+              <option>601</option><option>602</option><option>603</option>
+              <option>604</option><option>605</option><option>606</option>
+              <option>607</option><option selected>608</option><option>609</option>
+            </select>
           </div>
-          <div class="stage-preview-item">
-            <canvas id="prevBoss1" class="pixel" width="48" height="48"></canvas>
-            <div>
-              <span class="stage-tag" style="background:#0E7490;">第 2 關｜🌊 暴風海岸</span>
-              <strong style="font-size:13.5px;margin-left:6px;">❄️ 吃電冰火龍・耗電巨獸</strong>
-              <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;">弱點：🏠 居家節能、🚗 交通（含 5 級耗電護盾・400 HP）</div>
-            </div>
+          <div class="field">
+            <label for="stuSeat">座號</label>
+            <input id="stuSeat" type="number" min="1" max="35" value="1" />
           </div>
-          <div class="stage-preview-item">
-            <canvas id="prevBoss2" class="pixel" width="48" height="48"></canvas>
-            <div>
-              <span class="stage-tag" style="background:#991B1B;">第 3 關｜🌋 火焰山丘</span>
-              <strong style="font-size:13.5px;margin-left:6px;">🌋 +4.0°C 灼熱碳排大魔王</strong>
-              <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;">弱點：每回合輪換弱點＋解鎖「龍埔 250 人合體技」（580 HP）</div>
-            </div>
+          <div class="field field-full">
+            <label for="stuName">姓名（勇者名稱）</label>
+            <input id="stuName" type="text" placeholder="請輸入姓名" maxlength="14" />
           </div>
+        </div>
+
+        <div class="sec-title"><span>2. 選擇你的勇者外觀</span><span style="font-size:11px;color:#93C5FD;">點擊切換</span></div>
+        <div class="hero-grid" id="heroChoices"></div>
+
+        <div class="dq-sub" style="padding:7px 9px;font-size:11.5px;line-height:1.45;color:#E2E8F0;">
+          <strong style="color:#FBBF24;">💡 冒險小秘訣：</strong>
+          對魔王「弱點」出招可拿額外 EXP；連續兩回合搭配<strong>科學 Combo</strong> 會觸發凍結、回血或超級爆擊！
         </div>
       </div>
 
-      <button class="btn-dq btn-gold" style="width:100%;font-size:17px;padding:12px;" onclick="startAdventure()">
+      <button class="btn-dq btn-gold" style="width:100%;font-size:16px;padding:11px;" onclick="startAdventure()">
         ▶ 開始冒險（進入第 1 關）
       </button>
+    </div>
+
+    <!-- Right 2/3: Feverish Pixel Earth & 3 Occupied Boss Regions -->
+    <div class="dq-box world-map-stage">
+      <canvas id="feverEarthCanvas" class="pixel" width="320" height="200"></canvas>
+
+      <div class="world-alert-bar">
+        <span>🚨 地球發燒警報：+3.6°C！三大碳排魔王正佔據世界各地！</span>
+        <span style="background:#7F1D1D;border:1.5px solid #FDE047;padding:1px 8px;border-radius:4px;color:#FEF08A;">PARIS +1.5°C 危險超標</span>
+      </div>
+
+      <div class="boss-pin" style="left:8%;top:18%;">
+        <canvas id="prevBoss0" class="pixel" width="60" height="60"></canvas>
+        <div class="boss-pin-tag" style="border-color:#F59E0B;">
+          <span class="stage-tag" style="background:#B45309;color:#FEF3C7;">第 1 關｜🏜️ 旱地平原</span>
+          <strong>📺 吃電史萊姆王</strong>
+          <small>220 HP｜校園・飲食弱點</small>
+        </div>
+      </div>
+
+      <div class="boss-pin" style="right:8%;top:20%;animation-delay:0.6s;">
+        <canvas id="prevBoss1" class="pixel" width="60" height="60"></canvas>
+        <div class="boss-pin-tag" style="border-color:#38BDF8;">
+          <span class="stage-tag" style="background:#0E7490;color:#E0F2FE;">第 2 關｜🌊 暴風海岸</span>
+          <strong>❄️ 吃電冰火龍</strong>
+          <small>400 HP｜含 5 級耗電護盾</small>
+        </div>
+      </div>
+
+      <div class="boss-pin" style="left:50%;bottom:6%;transform:translateX(-50%);animation-delay:1.1s;">
+        <canvas id="prevBoss2" class="pixel" width="60" height="60"></canvas>
+        <div class="boss-pin-tag" style="border-color:#EF4444;">
+          <span class="stage-tag" style="background:#991B1B;color:#FEE2E2;">第 3 關｜🌋 火焰山丘</span>
+          <strong>🌋 +4.0°C 灼熱大魔王</strong>
+          <small>580 HP｜輪換弱點＋250人合體技</small>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -1916,6 +1969,94 @@ const game = {
 };
 
 // ==================== 5. INITIALIZATION ====================
+function renderFeverEarthMap() {
+  const c = document.getElementById("feverEarthCanvas");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const W = 320, H = 200;
+  c.width = W; c.height = H;
+
+  // Deep space background
+  ctx.fillStyle = "#050B1A";
+  ctx.fillRect(0, 0, W, H);
+  // Pixel stars
+  const stars = [
+    [18,22],[44,14],[76,34],[118,16],[198,18],[242,30],[286,20],[304,56],
+    [22,88],[14,148],[38,176],[92,182],[226,184],[282,168],[302,118],[272,72]
+  ];
+  stars.forEach(([sx, sy], i) => {
+    ctx.fillStyle = i % 3 === 0 ? "#FDE047" : "#94A3B8";
+    ctx.fillRect(sx, sy, i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1);
+  });
+
+  const cx = 160, cy = 104, R = 68;
+  // Concentric greenhouse "3 thick blankets" fever aura
+  const drawRing = (rad, col) => {
+    ctx.fillStyle = col;
+    for (let y = -rad; y <= rad; y++) {
+      for (let x = -rad; x <= rad; x++) {
+        if (x * x + y * y <= rad * rad) ctx.fillRect(cx + x, cy + y, 1, 1);
+      }
+    }
+  };
+  drawRing(R + 14, "rgba(185, 28, 28, 0.22)");
+  drawRing(R + 8,  "rgba(234, 88, 12, 0.34)");
+  drawRing(R + 3,  "rgba(250, 204, 21, 0.45)");
+
+  // Earth ocean & warming gradient + stylized 3-region continents
+  for (let y = -R; y <= R; y++) {
+    for (let x = -R; x <= R; x++) {
+      const d2 = x * x + y * y;
+      if (d2 <= R * R) {
+        let col = "#0284C7";
+        if (Math.abs(y) < 18) col = "#0369A1";
+        if (d2 > (R - 3) * (R - 3)) col = "#0F172A";
+        else {
+          // Region 1 (Upper-Left): Dry Plains (ochre/amber)
+          if (x > -52 && x < -6 && y > -44 && y < 4 && ((x + 28) * (x + 28) / 520 + (y + 20) * (y + 20) / 420) < 1) {
+            col = y < -18 ? "#CA8A04" : "#A16207";
+          }
+          // Region 2 (Upper-Right): Stormy Coast (teal-green islands)
+          if (x > 8 && x < 54 && y > -40 && y < 8 && ((x - 30) * (x - 30) / 480 + (y + 16) * (y + 16) / 380) < 1) {
+            col = "#0F766E";
+          }
+          // Region 3 (Lower-Center): Volcanic Heat Ridge (crimson/charcoal)
+          if (x > -34 && x < 34 && y > 12 && y < 56 && ((x) * (x) / 900 + (y - 34) * (y - 34) / 420) < 1) {
+            col = Math.abs(x) < 12 && y > 24 && y < 42 ? "#EA580C" : "#7F1D1D";
+          }
+        }
+        ctx.fillStyle = col;
+        ctx.fillRect(cx + x, cy + y, 1, 1);
+      }
+    }
+  }
+
+  // Pixel fever sweat drop & mini red thermometer next to Earth
+  ctx.fillStyle = "#38BDF8";
+  ctx.fillRect(cx + 50, cy - 52, 4, 8);
+  ctx.fillRect(cx + 49, cy - 48, 6, 5);
+  // Thermometer icon
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(cx - 58, cy - 58, 6, 22);
+  ctx.fillRect(cx - 60, cy - 38, 10, 10);
+  ctx.fillStyle = "#EF4444";
+  ctx.fillRect(cx - 56, cy - 55, 2, 18);
+  ctx.fillRect(cx - 58, cy - 36, 6, 6);
+
+  // Dotted quest path connecting Boss 1 -> Boss 2 -> Boss 3
+  ctx.fillStyle = "#FDE047";
+  for (let t = 0; t <= 1; t += 0.08) {
+    const px = Math.round(92 + (228 - 92) * t);
+    const py = Math.round(78 + Math.sin(t * Math.PI) * -10);
+    ctx.fillRect(px, py, 3, 2);
+  }
+  for (let t = 0; t <= 1; t += 0.09) {
+    const px = Math.round(228 + (160 - 228) * t);
+    const py = Math.round(84 + (142 - 84) * t);
+    ctx.fillRect(px, py, 3, 2);
+  }
+}
+
 function initSetup() {
   const host = document.getElementById("heroChoices");
   host.innerHTML = "";
@@ -1929,16 +2070,17 @@ function initSetup() {
     };
     card.innerHTML = `
       <span class="hero-cursor">▶</span>
-      <div class="hero-sprite-wrap"><canvas class="pixel" width="64" height="64"></canvas></div>
+      <div class="hero-sprite-wrap"><canvas class="pixel" width="48" height="48"></canvas></div>
       <strong>${h.name}</strong>
       <small>${h.role}</small>
     `;
     host.appendChild(card);
-    renderPixelSprite(card.querySelector("canvas"), h, 4);
+    renderPixelSprite(card.querySelector("canvas"), h, 3);
   });
 
+  renderFeverEarthMap();
   BOSS_SPRITES.forEach((b, idx) => {
-    renderPixelSprite(document.getElementById("prevBoss" + idx), b, 2);
+    renderPixelSprite(document.getElementById("prevBoss" + idx), b, 3);
   });
 }
 
